@@ -1838,6 +1838,10 @@ function handleToastClose() {
 
 const handelEventUpdateFailed = (args: MbscEventUpdateFailedEvent) => {
   const invalid = args.invalid
+  if (!invalid) {
+    return
+  }
+
   let msg = ''
   if (invalid.workOff) {
     msg = 'Shift falls out of working hours'

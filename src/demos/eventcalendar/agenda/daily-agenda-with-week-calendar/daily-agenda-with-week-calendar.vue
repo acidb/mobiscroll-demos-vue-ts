@@ -19,7 +19,7 @@ const isToastOpen = ref<boolean>(false)
 
 const myView: MbscEventcalendarView = {
   calendar: { type: 'week' },
-  agenda: { type: 'day' }
+  agenda: { type: 'day', swipe: true }
 }
 
 function handleEventClick(args: MbscEventClickEvent) {
