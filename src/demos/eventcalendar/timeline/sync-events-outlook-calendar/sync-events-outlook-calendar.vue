@@ -88,7 +88,10 @@ function toggleCalendars(ev: any, calendarId: string) {
         })
         myEvents.value = [...myEvents.value, ...events]
       })
-      .catch(onError)
+      .catch((error) => {
+        isLoading.value = false
+        onError(error)
+      })
   } else {
     myResources.value = myResources.value.filter((item: any) => item.id !== calendarId)
     calendarIds.value = calendarIds.value.filter((id: string) => id !== calendarId)
@@ -134,7 +137,10 @@ function handlePageLoading(args: MbscPageLoadingEvent) {
           myEvents.value = events
           isLoading.value = false
         })
-        .catch(onError)
+        .catch((error) => {
+          isLoading.value = false
+          onError(error)
+        })
     }
   }, 200)
 }
@@ -288,7 +294,10 @@ onMounted(() => {
         myEvents.value = events
         isLoading.value = false
       })
-      .catch(onError)
+      .catch((error) => {
+        isLoading.value = false
+        onError(error)
+      })
   }
 
   const onSignedOut = () => {

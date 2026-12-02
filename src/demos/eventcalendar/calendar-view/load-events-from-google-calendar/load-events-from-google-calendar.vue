@@ -49,7 +49,10 @@ function loadEvents() {
       isLoading.value = false
       myEvents.value = resp
     })
-    .catch(onError)
+    .catch((error) => {
+      isLoading.value = false
+      onError(error)
+    })
 }
 
 function handleToastClose() {

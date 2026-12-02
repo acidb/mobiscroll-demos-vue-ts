@@ -74,7 +74,10 @@ function toggleCalendars(ev: any, calendarId: string) {
         isLoading.value = false
         myEvents.value = [...myEvents.value, ...events]
       })
-      .catch(onError)
+      .catch((error) => {
+        isLoading.value = false
+        onError(error)
+      })
   } else {
     calendarIds.value = calendarIds.value.filter((id: string) => id !== calendarId)
     myEvents.value = myEvents.value.filter((item) => item.outlookCalendarId !== calendarId)
@@ -108,7 +111,10 @@ function handlePageLoading(args: MbscPageLoadingEvent) {
           isLoading.value = false
           myEvents.value = events
         })
-        .catch(onError)
+        .catch((error) => {
+          isLoading.value = false
+          onError(error)
+        })
     }
   }, 200)
 }
@@ -228,7 +234,10 @@ onMounted(() => {
         myEvents.value = events
         isLoading.value = false
       })
-      .catch(onError)
+      .catch((error) => {
+        isLoading.value = false
+        onError(error)
+      })
   }
 
   const onSignedOut = () => {

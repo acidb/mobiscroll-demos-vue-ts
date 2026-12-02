@@ -410,27 +410,21 @@ function handleEventRightClick(args: MbscEventClickEvent) {
 }
 
 function handleEventDeleted(args: MbscEventDeletedEvent) {
-  deletedEvents.value = args.events!
+  const deleted = args.events!
+  const events = activeCalendar.value === 'first' ? firstEvents : secondEvents
+  const notDeleted = (ev: MbscCalendarEvent) => !deleted.some((event) => event.id === ev.id)
+
+  deletedEvents.value = deleted
+  events.value = events.value.filter(notDeleted)
   action.value = 'delete'
   snackbarButton.value = {
     action: () => {
-      const activeEvents = activeCalendar.value === 'first' ? firstEvents.value : secondEvents.value
-      let eventsToUpdate = [...activeEvents]
-      for (const event of deletedEvents.value) {
-        eventsToUpdate = eventsToUpdate.filter((ev) => ev.id !== event.id)
-      }
-
-      if (activeCalendar.value === 'first') {
-        firstEvents.value = eventsToUpdate
-      } else {
-        secondEvents.value = eventsToUpdate
-      }
-
+      events.value = [...events.value.filter(notDeleted), ...deleted]
       deletedEvents.value = []
     },
     text: 'Undo'
   }
-  snackbarMessage.value = 'Event' + (deletedEvents.value.length === 1 ? '' : 's') + ' deleted'
+  snackbarMessage.value = 'Event' + (deleted.length === 1 ? '' : 's') + ' deleted'
   dummyElm.value.focus()
   isSnackbarOpen.value = true
 }
