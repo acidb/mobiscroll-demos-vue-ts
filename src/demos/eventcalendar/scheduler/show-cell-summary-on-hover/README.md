@@ -6,11 +6,7 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 
 This demo demonstrates how to surface detailed cell summaries through tooltips when hovering over schedule cells.
 
-Using `cell-hover-in`
-
-and `cell-hover-out`
-
-events, each tooltip dynamically displays the total number of events, invalid and colors in the hovered cell.
+Using `cell-hover-in` and `cell-hover-out` events, each tooltip dynamically displays the total number of events, invalid and colors in the hovered cell.
 
 ## Implementation instructions
 
