@@ -53,7 +53,7 @@ Dropping events from the Eventcalendar to [SortableJS](https://sortablejs.github
 - Allow the list to receive external drops by setting `externalDrop` to `true`
 - Use the `onExternalDrop` callback to update the content of the third-party list. The function arguments return the `afterElement` - the list element before which the clone is dropped, `container` - the list container, `dragData` - the dragged event data,  `position` - the index where the clone is dropped on the list.
 
-For details, and option lists see the [Third-party dragging support](https://docs.mobiscroll.com/vue/eventcalendar/drag-and-drop#third-party-dragging-support) section in the documentation
+For details, and option lists see the [Third-party dragging support](https://mobiscroll.com/docs/vue/eventcalendar/drag-and-drop#third-party-dragging-support) section in the documentation
 
 - **Looking for external drag into a scheduler?** [Check out this example &#8594;](https://demo.mobiscroll.com/vue/scheduler/external-drag-drop-sortable-dragula#)
 
