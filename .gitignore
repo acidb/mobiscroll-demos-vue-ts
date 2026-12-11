@@ -25,3 +25,6 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+# Local Mobiscroll packages (npm pack)
+*.tgz
