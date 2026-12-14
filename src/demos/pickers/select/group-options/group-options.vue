@@ -44,7 +44,7 @@ const multipleData = [
     />
     <MbscSelect
       :data="groupData"
-      :selectMultiple="true"
+      :showGroupWheel="true"
       label="Group wheel"
       labelStyle="stacked"
       inputStyle="outline"
