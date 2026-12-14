@@ -9,7 +9,6 @@ import globals from 'globals'
 
 export default defineConfigWithVueTs(
   globalIgnores(['dist/**', 'dist-ssr/**', 'coverage/**', 'cypress/support/*.ts']),
-  { linterOptions: { reportUnusedDisableDirectives: 'off' } },
   js.configs.recommended,
   pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
@@ -34,11 +33,12 @@ export default defineConfigWithVueTs(
       'capitalized-comments': [
         'warn',
         'always',
-        { ignorePattern: 'theme,?$|locale,?$|localeImport' }
+        { ignoreConsecutiveComments: true, ignorePattern: 'theme,?$|locale,?$|localeImport' }
       ],
       'import/order': ['warn', { alphabetize: { order: 'asc', caseInsensitive: true } }],
+      // Template-only variables (e.g. `void (dayData = ...)` in a slot) are declared in the script for their type and
+      // assigned in the template, which this rule cannot see.
       'no-unassigned-vars': 'off',
-      'no-useless-assignment': 'off',
       'no-var': 'warn',
       'one-var': ['warn', 'never'],
       'prefer-arrow-callback': 'warn',
