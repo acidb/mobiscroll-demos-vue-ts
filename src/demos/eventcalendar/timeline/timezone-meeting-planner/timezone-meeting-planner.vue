@@ -11,7 +11,6 @@ import {
   setOptions /* localeImport */
 } from '@mobiscroll/vue'
 import type {
-  MbscCalendarColor,
   MbscCalendarEvent,
   MbscCalendarInvalid,
   MbscEventcalendarView,
@@ -95,8 +94,8 @@ const myResources: MbscResource[] = [
 ]
 
 const timeOffColor = '#ffbaba4d'
+const offsets: Record<string, number> = {}
 
-const myColors = ref<MbscCalendarColor[]>([])
 const myInvalid = ref<MbscCalendarInvalid[]>([])
 
 let loadedStart = 0
@@ -146,12 +145,24 @@ function getUtcTime(date: Date) {
 
 // The time in the resource's time zone, with the offset applied in UTC mode.
 // A local date cannot hold the hour that the browser's own daylight saving change skips.
+// The offsets are cached, the time zone conversion is slow and the cells are rendered often.
 function getLocalTime(time: number, timezone: string) {
-  return dayjs.utc(time).add(dayjs(time).tz(timezone).utcOffset(), 'minute')
+  const key = timezone + time
+
+  if (offsets[key] === undefined) {
+    offsets[key] = dayjs(time).tz(timezone).utcOffset()
+  }
+  return dayjs.utc(time).add(offsets[key], 'minute')
 }
 
 function getHourText(date: Date, timezone: string) {
   return getLocalTime(getUtcTime(date), timezone).format('h A')
+}
+
+// The cell background shows the working, flex and time off hours of the resource.
+// Painting them in the cell is much faster than passing them in the colors option.
+function getCellColor(date: Date, timezone: string) {
+  return getHourColor(getLocalTime(getUtcTime(date), timezone).hour())
 }
 
 function getHourColor(hour: number) {
@@ -164,43 +175,32 @@ function getHourColor(hour: number) {
   return '#f7f7bb4d' // Working hours
 }
 
-// The working, flex and time off hours of the displayed range, as colors and invalids.
-// Both are created from the same ranges, so the time off colors always match the closed hours.
-function getAvailability(resources: MbscResource[], start: number, end: number) {
-  const colors: MbscCalendarColor[] = []
+// The time off hours of the displayed range, as invalids.
+// They use the same hour colors as the cells, so the time off cells always match the closed hours.
+function getTimeOff(resources: MbscResource[], start: number, end: number) {
   const invalid: MbscCalendarInvalid[] = []
 
   for (const resource of resources) {
-    let rangeStart = start
-    let rangeColor = ''
+    let rangeStart: number | null = null
 
     // Check every displayed hour in the resource's own time zone
     for (let time = start; time <= end; time += 3600000) {
-      const color = time < end ? getHourColor(getLocalTime(time, resource.timezone).hour()) : ''
+      const isOff =
+        time < end && getHourColor(getLocalTime(time, resource.timezone).hour()) === timeOffColor
 
-      if (color !== rangeColor) {
-        if (rangeColor) {
-          colors.push({
-            start: new Date(rangeStart),
-            end: new Date(time),
-            background: rangeColor,
-            resource: resource.id
-          })
-
-          if (rangeColor === timeOffColor) {
-            invalid.push({
-              start: new Date(rangeStart),
-              end: new Date(time),
-              resource: resource.id
-            })
-          }
-        }
+      if (isOff && rangeStart === null) {
         rangeStart = time
-        rangeColor = color
+      } else if (!isOff && rangeStart !== null) {
+        invalid.push({
+          start: new Date(rangeStart),
+          end: new Date(time),
+          resource: resource.id
+        })
+        rangeStart = null
       }
     }
   }
-  return { colors, invalid }
+  return invalid
 }
 
 function handlePageLoaded(args: MbscPageLoadedEvent) {
@@ -209,11 +209,8 @@ function handlePageLoaded(args: MbscPageLoadedEvent) {
 
   // Update only when the displayed week changes, new options would trigger another page load
   if (start !== loadedStart) {
-    const availability = getAvailability(myResources, start, end)
-
     loadedStart = start
-    myColors.value = availability.colors
-    myInvalid.value = availability.invalid
+    myInvalid.value = getTimeOff(myResources, start, end)
   }
 }
 
@@ -281,7 +278,6 @@ function handleConfirmClose() {
     :view="myView"
     :data="myEvents"
     :resources="myResources"
-    :colors="myColors"
     :invalid="myInvalid"
     :extendDefaultEvent="myDefaultEvent"
     @page-loaded="handlePageLoaded"
@@ -317,15 +313,20 @@ function handleConfirmClose() {
       <div class="mds-meeting-planner-time">{{ getTitleTime(event) }}</div>
     </template>
     <template #cell="args">
-      <div class="mds-meeting-planner-time-slot mbsc-flex mbsc-justify-content-center">
-        {{ getHourText(args.date, args.resource.timezone) }}
+      <div
+        class="mds-meeting-planner-time-slot mbsc-flex mbsc-justify-content-center"
+        :style="{ background: getCellColor(args.date, args.resource.timezone) }"
+      >
+        <div class="mds-meeting-planner-hour">
+          {{ getHourText(args.date, args.resource.timezone) }}
+        </div>
       </div>
     </template>
   </MbscEventcalendar>
   <MbscToast :message="toastMessage" :isOpen="isToastOpen" @close="handleToastClose" />
   <MbscConfirm
     title="Are you sure you want to proceed?"
-    message="It looks like someone from the team won\'t be able to join the meeting."
+    message="It looks like someone from the team won't be able to join the meeting."
     okText="Yes"
     cancelText="No"
     :isOpen="isConfirmOpen"
@@ -418,9 +419,12 @@ function handleConfirmClose() {
 
 .mds-meeting-planner-time-slot {
   font-size: 12px;
-  opacity: 0.7;
   line-height: 50px;
   height: 100%;
   pointer-events: none;
+}
+
+.mds-meeting-planner-hour {
+  opacity: 0.7;
 }
 </style>
