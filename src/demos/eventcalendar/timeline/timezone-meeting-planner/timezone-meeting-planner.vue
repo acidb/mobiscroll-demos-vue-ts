@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   dayjsTimezone,
-  formatDate,
   MbscCalendarNav,
   MbscCalendarNext,
   MbscCalendarPrev,
@@ -12,13 +11,16 @@ import {
   setOptions /* localeImport */
 } from '@mobiscroll/vue'
 import type {
+  MbscCalendarColor,
   MbscCalendarEvent,
+  MbscCalendarInvalid,
   MbscEventcalendarView,
   MbscEventCreatedEvent,
   MbscEventCreateFailedEvent,
   MbscEventDeletedEvent,
   MbscEventUpdatedEvent,
   MbscEventUpdateFailedEvent,
+  MbscPageLoadedEvent,
   MbscResource
 } from '@mobiscroll/vue'
 import dayjs from 'dayjs'
@@ -36,14 +38,12 @@ setOptions({
   // theme
 })
 
-let hProps: { hour: number; isAM: boolean; title: number; color: string; invalid: boolean }
-
 const myEvents = ref<MbscCalendarEvent[]>([
   {
     start: dyndatetime('y,m,d,13'),
     end: dyndatetime('y,m,d,15'),
     title: 'General orientation',
-    color: '#1ad404',
+    color: '#76c96a',
     resource: [1, 2, 3, 4, 5, 6]
   }
 ])
@@ -53,46 +53,53 @@ const myResources: MbscResource[] = [
     id: 1,
     name: 'Keila Delores',
     timezone: 'utc',
+    city: 'UTC',
     img: 'https://img.mobiscroll.com/demos/f1.png',
-    utcOffset: '(UTC)',
     organizer: true
   },
   {
     id: 2,
     name: 'Gene Cortez',
     timezone: 'America/Chicago',
-    img: 'https://img.mobiscroll.com/demos/m1.png',
-    utcOffset: 'UTC - 5'
+    city: 'Chicago',
+    img: 'https://img.mobiscroll.com/demos/m1.png'
   },
   {
     id: 3,
     name: 'Paula Bush',
     timezone: 'America/New_York',
-    img: 'https://img.mobiscroll.com/demos/f2.png',
-    utcOffset: 'UTC - 4'
+    city: 'New York',
+    img: 'https://img.mobiscroll.com/demos/f2.png'
   },
   {
     id: 4,
     name: 'Pete Nichols',
     timezone: 'Europe/London',
-    img: 'https://img.mobiscroll.com/demos/m2.png',
-    utcOffset: 'UTC + 1'
+    city: 'London',
+    img: 'https://img.mobiscroll.com/demos/m2.png'
   },
   {
     id: 5,
     name: 'Jean Pearson',
     timezone: 'Europe/Berlin',
-    img: 'https://img.mobiscroll.com/demos/m3.png',
-    utcOffset: 'UTC + 2'
+    city: 'Berlin',
+    img: 'https://img.mobiscroll.com/demos/m3.png'
   },
   {
     id: 6,
     name: 'Thelma Cain',
     timezone: 'Europe/Bucharest',
-    img: 'https://img.mobiscroll.com/demos/f3.png',
-    utcOffset: 'UTC + 3'
+    city: 'Bucharest',
+    img: 'https://img.mobiscroll.com/demos/f3.png'
   }
 ]
+
+const timeOffColor = '#ffbaba4d'
+
+const myColors = ref<MbscCalendarColor[]>([])
+const myInvalid = ref<MbscCalendarInvalid[]>([])
+
+let loadedStart = 0
 
 const myView: MbscEventcalendarView = {
   timeline: {
@@ -126,79 +133,92 @@ function createUpdateEvent(event: MbscCalendarEvent, isNew: boolean) {
   isConfirmOpen.value = true
 }
 
-function getUtcOffset(timezone: string) {
-  switch (timezone) {
-    case 'America/Los_Angeles':
-      return -7
-    case 'America/Chicago':
-      return -5
-    case 'America/New_York':
-      return -4
-    case 'Europe/London':
-      return 1
-    case 'Europe/Berlin':
-      return 2
-    case 'Europe/Bucharest':
-      return 3
-    case 'Asia/Shanghai':
-      return 8
-    case 'Asia/Tokyo':
-      return 9
-    default:
-      return 0
-  }
+// The calendar dates hold the wall-clock time of the display time zone, which is UTC
+function getUtcTime(date: Date) {
+  return Date.UTC(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    date.getHours(),
+    date.getMinutes()
+  )
 }
 
-function getHourProps(h: number, timezone: string) {
-  const offset = getUtcOffset(timezone)
-  const hour = h + offset
-  const isAM = hour % 24 < 12
-  const title = ((hour % 12) + 12) % 12 || 12
-  const hForProps = title + ((title === 12 && !isAM) || (title !== 12 && isAM) ? 0 : 12)
-  let color = '#f7f7bb4d'
-  let invalid = false
-
-  if (hForProps < 6 || hForProps >= 22) {
-    color = '#ffbaba4d'
-    invalid = true
-  } else if (hForProps < 8 || (hForProps >= 18 && hForProps < 22)) {
-    color = '#a5ceff4d'
-  }
-
-  return {
-    hour: hour,
-    isAM: isAM,
-    title: title,
-    color: color,
-    invalid: invalid
-  }
+// The time in the resource's time zone, with the offset applied in UTC mode.
+// A local date cannot hold the hour that the browser's own daylight saving change skips.
+function getLocalTime(time: number, timezone: string) {
+  return dayjs.utc(time).add(dayjs(time).tz(timezone).utcOffset(), 'minute')
 }
 
-function getInvalids() {
-  const invalid = []
+function getHourText(date: Date, timezone: string) {
+  return getLocalTime(getUtcTime(date), timezone).format('h A')
+}
 
-  for (const resource of myResources) {
-    for (let i = 0; i < 24; ++i) {
-      if (getHourProps(i, resource.timezone).invalid) {
-        const startTime = (i < 10 ? '0' : '') + i + ':00:00'
-        const endTime = (i < 9 ? '0' : '') + (i + 1) + ':00:00'
+function getHourColor(hour: number) {
+  if (hour < 6 || hour >= 22) {
+    return timeOffColor
+  }
+  if (hour < 8 || hour >= 18) {
+    return '#a5ceff4d' // Flex hours
+  }
+  return '#f7f7bb4d' // Working hours
+}
 
-        invalid.push({
-          start: startTime,
-          end: endTime,
-          resource: resource.id,
-          recurring: {
-            repeat: 'daily'
+// The working, flex and time off hours of the displayed range, as colors and invalids.
+// Both are created from the same ranges, so the time off colors always match the closed hours.
+function getAvailability(resources: MbscResource[], start: number, end: number) {
+  const colors: MbscCalendarColor[] = []
+  const invalid: MbscCalendarInvalid[] = []
+
+  for (const resource of resources) {
+    let rangeStart = start
+    let rangeColor = ''
+
+    // Check every displayed hour in the resource's own time zone
+    for (let time = start; time <= end; time += 3600000) {
+      const color = time < end ? getHourColor(getLocalTime(time, resource.timezone).hour()) : ''
+
+      if (color !== rangeColor) {
+        if (rangeColor) {
+          colors.push({
+            start: new Date(rangeStart),
+            end: new Date(time),
+            background: rangeColor,
+            resource: resource.id
+          })
+
+          if (rangeColor === timeOffColor) {
+            invalid.push({
+              start: new Date(rangeStart),
+              end: new Date(time),
+              resource: resource.id
+            })
           }
-        })
+        }
+        rangeStart = time
+        rangeColor = color
       }
     }
   }
-  return invalid
+  return { colors, invalid }
+}
+
+function handlePageLoaded(args: MbscPageLoadedEvent) {
+  const start = getUtcTime(args.firstDay)
+  const end = getUtcTime(args.lastDay)
+
+  // Update only when the displayed week changes, new options would trigger another page load
+  if (start !== loadedStart) {
+    const availability = getAvailability(myResources, start, end)
+
+    loadedStart = start
+    myColors.value = availability.colors
+    myInvalid.value = availability.invalid
+  }
 }
 
 function myDefaultEvent() {
-  return { resource: [1, 2, 3, 4, 5, 6] }
+  return { color: '#76c96a', resource: [1, 2, 3, 4, 5, 6] }
 }
 
 function handleEventCreated(args: MbscEventCreatedEvent) {
@@ -229,13 +249,13 @@ function handleEventUpdateFailed(args: MbscEventUpdateFailedEvent) {
 }
 
 function getTitleTime(data: any) {
-  const start = data.startDate.clone()
-  const end = data.endDate.clone()
+  const timezone = data.currentResource.timezone
 
-  start.setTimezone(data.currentResource.timezone)
-  end.setTimezone(data.currentResource.timezone)
-
-  return formatDate('hh:mm A', start) + ' - ' + formatDate('hh:mm A', end)
+  return (
+    getLocalTime(getUtcTime(data.startDate), timezone).format('hh:mm A') +
+    ' - ' +
+    getLocalTime(getUtcTime(data.endDate), timezone).format('hh:mm A')
+  )
 }
 
 function handleToastClose() {
@@ -251,6 +271,7 @@ function handleConfirmClose() {
   <MbscEventcalendar
     dataTimezone="utc"
     displayTimezone="utc"
+    cssClass="mds-meeting-planner"
     :timezonePlugin="dayjsTimezone"
     :clickToCreate="true"
     :dragToCreate="true"
@@ -260,8 +281,10 @@ function handleConfirmClose() {
     :view="myView"
     :data="myEvents"
     :resources="myResources"
-    :invalid="getInvalids()"
+    :colors="myColors"
+    :invalid="myInvalid"
     :extendDefaultEvent="myDefaultEvent"
+    @page-loaded="handlePageLoaded"
     @event-created="handleEventCreated"
     @event-updated="handleEventUpdated"
     @event-deleted="handleEventDeleted"
@@ -284,26 +307,18 @@ function handleConfirmClose() {
         <div class="mds-meeting-participant-name">{{ resource.name }}</div>
         <div>
           <span v-if="resource.organizer">Organizer </span>
-          <span class="mds-meeting-participant-offset">{{ resource.utcOffset }}</span>
+          <span class="mds-meeting-participant-offset">{{ resource.city }}</span>
         </div>
         <img class="mds-meeting-participant-avatar" :src="resource.img" />
       </div>
     </template>
-    <template #timelineEvent="event">
-      <div class="mds-meeting-planner-cont" :style="{ background: event.color }">
-        <div class="mds-meeting-planner-wrapper">
-          <div class="mds-meeting-planner-title">{{ event.title }}</div>
-          <div class="mds-meeting-planner-time">{{ getTitleTime(event) }}</div>
-        </div>
-      </div>
+    <template #timelineEventContent="event">
+      <div class="mds-meeting-planner-title">{{ event.title }}</div>
+      <div class="mds-meeting-planner-time">{{ getTitleTime(event) }}</div>
     </template>
     <template #cell="args">
-      {{ void (hProps = getHourProps(args.date.getHours(), args.resource.timezone)) }}
-      <div
-        class="mds-meeting-planner-time-slot mbsc-flex mbsc-justify-content-center"
-        :style="{ 'background-color': hProps.color }"
-      >
-        {{ hProps.title }} {{ hProps.isAM ? ' AM' : ' PM' }}
+      <div class="mds-meeting-planner-time-slot mbsc-flex mbsc-justify-content-center">
+        {{ getHourText(args.date, args.resource.timezone) }}
       </div>
     </template>
   </MbscEventcalendar>
@@ -320,37 +335,25 @@ function handleConfirmClose() {
 </template>
 
 <style>
-.mds-meeting-planner-cont {
-  font-size: 12px;
-  font-weight: 600;
-  height: 100%;
-  background: #1ad404;
-  position: relative;
-  box-sizing: border-box;
-  box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
-  border-radius: 6px;
-  overflow: hidden;
+/* The event content shows the times in the resource's time zone, so the original times are hidden */
+.mds-meeting-planner .mbsc-schedule-event-range {
+  display: none;
 }
 
-.mds-meeting-planner-wrapper {
-  background: rgba(255, 255, 255, 0.5);
-  height: 100%;
-  box-sizing: border-box;
-  padding: 0 6px;
-  transition: background 0.15s ease-in-out;
+/* The iOS and Windows themes tint the event background with transparency, a solid base keeps the hour labels from showing through */
+.mds-meeting-planner .mbsc-ios.mbsc-schedule-event-background,
+.mds-meeting-planner .mbsc-windows.mbsc-schedule-event-background {
+  background: var(--mbsc-eventcalendar-bg-color);
 }
 
-.mbsc-schedule-event-hover .mds-meeting-planner-wrapper {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.mds-meeting-planner-title {
-  padding-top: 3px;
-  color: initial;
+.mds-meeting-planner .mbsc-schedule-event-bar {
+  z-index: 1;
 }
 
 .mds-meeting-planner-time {
-  color: #666;
+  font-weight: normal;
+  font-size: 10px;
+  opacity: 0.7;
 }
 
 .mds-meeting-planner-title,
@@ -408,6 +411,7 @@ function handleConfirmClose() {
 }
 
 .mds-meeting-participant-offset {
+  font-weight: normal;
   font-size: 12px;
   opacity: 0.6;
 }
