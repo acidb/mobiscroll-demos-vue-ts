@@ -98,22 +98,21 @@ function deleteSelectedEvents() {
 }
 
 function updateSelectedEvents() {
-  const events: any =
-    mySelectedEvents.value.length === 0 ? [mySelectedEvents.value] : mySelectedEvents.value
+  const events = mySelectedEvents.value
   let eventsToUpdate = [...myEvents.value]
 
   for (const event of events) {
     if (event.recurring) {
-      const origEvent = event.original
-      let exc = origEvent.recurringException || []
+      const origEvent = event.original!
+      let exc = (origEvent.recurringException as Array<string>) || []
       const newEvent = event
 
       newEvent.recurring = undefined
       newEvent.color = 'orange'
-      newEvent.id += '_' + formatDate('YYYY-MM-DD', event.start)
+      newEvent.id += '_' + formatDate('YYYY-MM-DD', new Date(event.start as string))
       eventsToUpdate = [...eventsToUpdate, newEvent]
 
-      exc = [...exc, event.start]
+      exc = [...exc, event.start as string]
       origEvent.recurringException = exc
 
       // Update the event in the list

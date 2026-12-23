@@ -46,14 +46,14 @@ const myInvalid = [
 ]
 
 function handleEventCreateFailed(event: MbscEventCreateFailedEvent) {
-  if (event.invalid.type == 'lunch') {
+  if (event.invalid && event.invalid.type == 'lunch') {
     toastMessage.value = "Can't create this task on lunch break."
     isToastOpen.value = true
   }
 }
 
 function handleEventUpdateFailed(event: MbscEventUpdateFailedEvent) {
-  if (event.invalid.type == 'lunch') {
+  if (event.invalid && event.invalid.type == 'lunch') {
     toastMessage.value = "Can't schedule this task on lunch break."
     isToastOpen.value = true
   }

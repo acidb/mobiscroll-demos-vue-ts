@@ -51,7 +51,10 @@ function loadEvents() {
       myEvents.value = resp
       isLoading.value = false
     })
-    .catch(handleError)
+    .catch((error) => {
+      isLoading.value = false
+      handleError(error)
+    })
 }
 
 function changeView() {

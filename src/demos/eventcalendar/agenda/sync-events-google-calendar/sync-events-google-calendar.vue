@@ -60,7 +60,10 @@ function handlePageLoading(args: MbscPageLoadingEvent) {
           myEvents.value = events
           isLoading.value = false
         })
-        .catch(handleError)
+        .catch((error) => {
+          isLoading.value = false
+          handleError(error)
+        })
     }
   }, 200)
 }
@@ -84,7 +87,10 @@ function toggleCalendar(ev: Event, calendarId: string) {
       isLoading.value = false
       myEvents.value = events
     })
-    .catch(handleError)
+    .catch((error) => {
+      isLoading.value = false
+      handleError(error)
+    })
 }
 
 function openPopup() {
@@ -133,7 +139,10 @@ onMounted(() => {
         myEvents.value = events
         isLoading.value = false
       })
-      .catch(handleError)
+      .catch((error) => {
+        isLoading.value = false
+        handleError(error)
+      })
   }
 
   const onSignedOut = () => {

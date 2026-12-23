@@ -10,6 +10,8 @@ setOptions({
 const isAnchoredOpen = ref(false)
 const isCenterOpen = ref(false)
 const isBottomOpen = ref(false)
+const isLeftOpen = ref(false)
+const isRightOpen = ref(false)
 const isTopOpen = ref(false)
 const buttonRef = ref<any>(null)
 const myAnchor = ref<any>(null)
@@ -29,6 +31,8 @@ function openAnchored() {
         <MbscButton @click="isTopOpen = true">Try top display mode</MbscButton>
         <MbscButton @click="isCenterOpen = true">Try center display mode</MbscButton>
         <MbscButton @click="isBottomOpen = true">Try bottom display mode</MbscButton>
+        <MbscButton @click="isLeftOpen = true">Try left display mode</MbscButton>
+        <MbscButton @click="isRightOpen = true">Try right display mode</MbscButton>
       </div>
     </div>
 
@@ -62,6 +66,22 @@ function openAnchored() {
     </MbscPopup>
 
     <MbscPopup display="bottom" :isOpen="isBottomOpen" @close="isBottomOpen = false">
+      <div class="mbsc-align-center mbsc-padding">
+        <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" />
+        <h4>Welcome to our website!</h4>
+        <p>Have fun navigating through the demos.</p>
+      </div>
+    </MbscPopup>
+
+    <MbscPopup display="left" :isOpen="isLeftOpen" @close="isLeftOpen = false">
+      <div class="mbsc-align-center mbsc-padding">
+        <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" />
+        <h4>Welcome to our website!</h4>
+        <p>Have fun navigating through the demos.</p>
+      </div>
+    </MbscPopup>
+
+    <MbscPopup display="right" :isOpen="isRightOpen" @close="isRightOpen = false">
       <div class="mbsc-align-center mbsc-padding">
         <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" />
         <h4>Welcome to our website!</h4>

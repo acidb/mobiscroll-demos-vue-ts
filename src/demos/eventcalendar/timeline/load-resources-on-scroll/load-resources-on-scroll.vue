@@ -3,6 +3,7 @@ import {
   formatDate,
   getJson,
   MbscEventcalendar,
+  MbscToast,
   setOptions /* localeImport */
 } from '@mobiscroll/vue'
 import type {

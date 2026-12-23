@@ -3,6 +3,7 @@ import {
   MbscButton,
   MbscDatepicker,
   MbscPage,
+  MbscToast,
   setOptions /* localeImport */
 } from '@mobiscroll/vue'
 import { ref } from 'vue'
@@ -11,14 +12,6 @@ setOptions({
   // locale,
   // theme
 })
-
-const now = new Date()
-const curr = new Date()
-const yesterday = new Date(curr.getFullYear(), curr.getMonth(), curr.getDate() - 1)
-const startWeek = new Date(curr.setDate(curr.getDate() - curr.getDay()))
-const endWeek = new Date(curr.setDate(curr.getDate() - curr.getDay() + 6))
-const startMonth = new Date(curr.getFullYear(), curr.getMonth() - 1, 1)
-const endMonth = new Date(curr.getFullYear(), curr.getMonth(), 0)
 
 const rangeValue = ref<any>(null)
 const toastMessage = ref<string>('')
@@ -29,24 +22,33 @@ function handleToastClose() {
 }
 
 function setToday() {
+  const now = new Date()
   rangeValue.value = [now, now]
   toastMessage.value = 'Today Selected'
   isToastOpen.value = true
 }
 
 function setYesterday() {
+  const now = new Date()
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
   rangeValue.value = [yesterday, yesterday]
   toastMessage.value = 'Yesterday Selected'
   isToastOpen.value = true
 }
 
 function setThisWeek() {
+  const now = new Date()
+  const startWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay())
+  const endWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() + 6)
   rangeValue.value = [startWeek, endWeek]
   toastMessage.value = 'This Week Selected'
   isToastOpen.value = true
 }
 
 function setLastMonth() {
+  const now = new Date()
+  const startMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1)
+  const endMonth = new Date(now.getFullYear(), now.getMonth(), 0)
   rangeValue.value = [startMonth, endMonth]
   toastMessage.value = 'Last Month Selected'
   isToastOpen.value = true

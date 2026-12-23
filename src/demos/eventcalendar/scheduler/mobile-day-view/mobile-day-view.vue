@@ -18,7 +18,8 @@ const toastMessage = ref<string>('')
 const isToastOpen = ref<boolean>(false)
 
 const myView: MbscEventcalendarView = {
-  scheduler: { type: 'day' }
+  calendar: { type: 'week' },
+  scheduler: { type: 'day', swipe: true }
 }
 
 function handleEventClick(args: MbscEventClickEvent) {

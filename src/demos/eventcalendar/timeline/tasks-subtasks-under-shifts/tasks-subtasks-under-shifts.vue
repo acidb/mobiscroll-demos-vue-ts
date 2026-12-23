@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MbscEventcalendar, setOptions /* localeImport */ } from '@mobiscroll/vue'
+import { MbscEventcalendar, MbscToast, setOptions /* localeImport */ } from '@mobiscroll/vue'
 import type {
   MbscCalendarEvent,
   MbscEventcalendarView,
@@ -1838,6 +1838,10 @@ function handleToastClose() {
 
 const handelEventUpdateFailed = (args: MbscEventUpdateFailedEvent) => {
   const invalid = args.invalid
+  if (!invalid) {
+    return
+  }
+
   let msg = ''
   if (invalid.workOff) {
     msg = 'Shift falls out of working hours'
