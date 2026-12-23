@@ -71,13 +71,9 @@ function getTask(date: any): any {
 }
 
 onMounted(() => {
-  getJson(
-    'https://trial.mobiscroll.com/resource-events/',
-    (events: MbscCalendarEvent[]) => {
-      myEvents.value = events
-    },
-    'jsonp'
-  )
+  getJson('https://node.mobiscroll.com/trial/resource-events/', (events: MbscCalendarEvent[]) => {
+    myEvents.value = events
+  })
 })
 </script>
 

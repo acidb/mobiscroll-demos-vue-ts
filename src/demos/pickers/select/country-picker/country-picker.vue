@@ -10,7 +10,7 @@ setOptions({
 const myData = ref<any>([])
 
 onMounted(() => {
-  getJson('https://trial.mobiscroll.com/content/countries.json', (resp: any) => {
+  getJson('https://node.mobiscroll.com/trial/content/countries.json', (resp: any) => {
     const countries = []
     for (let i = 0; i < resp.length; ++i) {
       const country = resp[i]

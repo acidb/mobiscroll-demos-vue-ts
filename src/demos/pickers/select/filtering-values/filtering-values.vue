@@ -28,15 +28,14 @@ const names = [
 
 function remoteFiltering(filterText: string) {
   getJson(
-    'https://trial.mobiscroll.com/airports/' + encodeURIComponent(filterText),
+    'https://node.mobiscroll.com/trial/airports/' + encodeURIComponent(filterText),
     (data) => {
       const airports = []
       for (const item of data) {
         airports.push({ text: item.name, value: item.code })
       }
       remoteData.value = airports
-    },
-    'jsonp'
+    }
   )
 }
 

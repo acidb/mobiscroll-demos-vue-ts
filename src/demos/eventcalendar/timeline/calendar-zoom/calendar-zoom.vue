@@ -126,11 +126,10 @@ const myView: MbscEventcalendarView = {
 
 onMounted(() => {
   getJson(
-    'https://trial.mobiscroll.com/timeline-zoom-events/',
+    'https://node.mobiscroll.com/trial/timeline-zoom-events/',
     (events: MbscCalendarEvent[]) => {
       myEvents.value = events
-    },
-    'jsonp'
+    }
   )
 })
 </script>

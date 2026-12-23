@@ -39,13 +39,9 @@ function add(data: MbscCalendarEvent) {
 }
 
 onMounted(() => {
-  getJson(
-    'https://trial.mobiscroll.com/custom-events/',
-    (events: MbscCalendarEvent[]) => {
-      myEvents.value = events
-    },
-    'jsonp'
-  )
+  getJson('https://node.mobiscroll.com/trial/custom-events/', (events: MbscCalendarEvent[]) => {
+    myEvents.value = events
+  })
 })
 </script>
 

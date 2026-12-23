@@ -103,11 +103,10 @@ function addTask(event: MbscCalendarEventData) {
 
 onMounted(() => {
   getJson(
-    'https://trial.mobiscroll.com/events-check-list-tasks/',
+    'https://node.mobiscroll.com/trial/events-check-list-tasks/',
     (events: MbscCalendarEvent[]) => {
       myEvents.value = events
-    },
-    'jsonp'
+    }
   )
 })
 </script>

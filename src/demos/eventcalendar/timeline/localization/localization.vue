@@ -72,13 +72,9 @@ const languages = ref<any[]>([
 ])
 
 onMounted(() => {
-  getJson(
-    'https://trial.mobiscroll.com/timeline-events/',
-    (events: MbscCalendarEvent[]) => {
-      myEvents.value = events
-    },
-    'jsonp'
-  )
+  getJson('https://node.mobiscroll.com/trial/timeline-events/', (events: MbscCalendarEvent[]) => {
+    myEvents.value = events
+  })
 })
 </script>
 

@@ -31,13 +31,17 @@ function handlePageLoading(args: MbscPageLoadingEvent) {
   const day = args.month!.getDate()
 
   getJson(
-    'https://trial.mobiscroll.com/weeklyevents/?year=' + year + '&month=' + month + '&day=' + day,
+    'https://node.mobiscroll.com/trial/weeklyevents/?year=' +
+      year +
+      '&month=' +
+      month +
+      '&day=' +
+      day,
     (data: MbscCalendarEvent[]) => {
       myEvents.value = data
       toastMessage.value = 'New events loaded'
       isToastOpen.value = true
-    },
-    'jsonp'
+    }
   )
 }
 

@@ -23,13 +23,9 @@ const myView: MbscEventcalendarView = {
 }
 
 onMounted(() => {
-  getJson(
-    'https://trial.mobiscroll.com/workday-events/?vers=5',
-    (events) => {
-      myEvents.value = events
-    },
-    'jsonp'
-  )
+  getJson('https://node.mobiscroll.com/trial/workday-events/?vers=5', (events) => {
+    myEvents.value = events
+  })
 })
 </script>
 

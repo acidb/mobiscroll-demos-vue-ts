@@ -20,11 +20,10 @@ const myView: MbscEventcalendarView = {
 
 onMounted(() => {
   getJson(
-    'https://trial.mobiscroll.com/timeline-vertical-events/',
+    'https://node.mobiscroll.com/trial/timeline-vertical-events/',
     (events: MbscCalendarEvent[]) => {
       myEvents.value = events
-    },
-    'jsonp'
+    }
   )
 })
 </script>

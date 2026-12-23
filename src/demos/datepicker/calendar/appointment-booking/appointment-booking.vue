@@ -44,7 +44,10 @@ function getPrices(d: Date, callback: any) {
   const labels: any[] = []
 
   getJson(
-    'https://trial.mobiscroll.com/getprices/?year=' + d.getFullYear() + '&month=' + d.getMonth(),
+    'https://node.mobiscroll.com/trial/getprices/?year=' +
+      d.getFullYear() +
+      '&month=' +
+      d.getMonth(),
     (bookings) => {
       for (let i = 0; i < bookings.length; ++i) {
         const booking = bookings[i]
@@ -61,8 +64,7 @@ function getPrices(d: Date, callback: any) {
         }
       }
       callback({ labels: labels, invalid: invalid })
-    },
-    'jsonp'
+    }
   )
 }
 
@@ -71,7 +73,7 @@ function getDatetimes(d: Date, callback: any) {
   const labels: any[] = []
 
   getJson(
-    'https://trial.mobiscroll.com/getbookingtime/?year=' +
+    'https://node.mobiscroll.com/trial/getbookingtime/?year=' +
       d.getFullYear() +
       '&month=' +
       d.getMonth(),
@@ -92,8 +94,7 @@ function getDatetimes(d: Date, callback: any) {
         }
       }
       callback({ labels: labels, invalid: invalid })
-    },
-    'jsonp'
+    }
   )
 }
 
@@ -102,7 +103,10 @@ function getBookings(d: Date, callback: any) {
   const labels: any[] = []
 
   getJson(
-    'https://trial.mobiscroll.com/getbookings/?year=' + d.getFullYear() + '&month=' + d.getMonth(),
+    'https://node.mobiscroll.com/trial/getbookings/?year=' +
+      d.getFullYear() +
+      '&month=' +
+      d.getMonth(),
     (bookings) => {
       for (let i = 0; i < bookings.length; ++i) {
         const booking = bookings[i]
@@ -119,8 +123,7 @@ function getBookings(d: Date, callback: any) {
         }
       }
       callback({ labels: labels, invalid: invalid })
-    },
-    'jsonp'
+    }
   )
 }
 </script>

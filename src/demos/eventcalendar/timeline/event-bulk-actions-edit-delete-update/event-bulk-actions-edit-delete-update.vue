@@ -231,13 +231,9 @@ function handleToastClose() {
 }
 
 onMounted(() => {
-  getJson(
-    'https://trial.mobiscroll.com/timeline-events/',
-    (events) => {
-      myEvents.value = events
-    },
-    'jsonp'
-  )
+  getJson('https://node.mobiscroll.com/trial/timeline-events/', (events) => {
+    myEvents.value = events
+  })
 
   document.querySelector('.md-bulk-operations')!.addEventListener('keydown', (ev: any) => {
     if (!isConfirmOpen.value && (ev.keyCode === 8 || ev.keyCode === 46)) {

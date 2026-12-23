@@ -13,13 +13,9 @@ const myEvents = ref<MbscCalendarEvent[]>([])
 const myView: MbscEventcalendarView = { agenda: { type: 'month' } }
 
 onMounted(() => {
-  getJson(
-    'https://trial.mobiscroll.com/agenda-events/',
-    (events: MbscCalendarEvent[]) => {
-      myEvents.value = events
-    },
-    'jsonp'
-  )
+  getJson('https://node.mobiscroll.com/trial/agenda-events/', (events: MbscCalendarEvent[]) => {
+    myEvents.value = events
+  })
 })
 </script>
 

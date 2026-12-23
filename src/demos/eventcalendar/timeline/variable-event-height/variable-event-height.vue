@@ -49,11 +49,10 @@ const myResources = ref<MbscResource[]>([
 
 onMounted(() => {
   getJson(
-    'https://trial.mobiscroll.com/events-variable-height/',
+    'https://node.mobiscroll.com/trial/events-variable-height/',
     (events: MbscCalendarEvent[]) => {
       myEvents.value = events
-    },
-    'jsonp'
+    }
   )
 })
 </script>

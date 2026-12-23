@@ -58,11 +58,10 @@ function filter() {
 
 onMounted(() => {
   getJson(
-    'https://trial.mobiscroll.com/resource-events-shared/',
+    'https://node.mobiscroll.com/trial/resource-events-shared/',
     (events: MbscCalendarEvent[]) => {
       myEvents.value = events
-    },
-    'jsonp'
+    }
   )
 })
 </script>

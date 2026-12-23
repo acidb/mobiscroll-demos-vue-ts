@@ -188,54 +188,50 @@ function getColors(start: Date, end: Date) {
 onMounted(() => {
   const y = now.getFullYear()
   const m = now.getMonth()
-  getJson(
-    'https://trial.mobiscroll.com/getrentals/?year=' + y + '&month=' + m,
-    (data) => {
-      const prices = data.prices
-      const bookings = data.bookings
-      const labels = []
-      const invalids = []
-      let colors: any[] = []
-      let endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0)
+  getJson('https://node.mobiscroll.com/trial/getrentals/?year=' + y + '&month=' + m, (data) => {
+    const prices = data.prices
+    const bookings = data.bookings
+    const labels = []
+    const invalids = []
+    let colors: any[] = []
+    let endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0)
 
-      for (const price of prices) {
-        const booked = bookings.find(
-          (b: any) => formatDate('YYYY-M-D', new Date(b.checkIn)) === price.date
+    for (const price of prices) {
+      const booked = bookings.find(
+        (b: any) => formatDate('YYYY-M-D', new Date(b.checkIn)) === price.date
+      )
+      if (booked) {
+        const checkIn = new Date(booked.checkIn)
+        const checkOut = new Date(booked.checkOut)
+        const newCheckOut = new Date(
+          checkOut.getFullYear(),
+          checkOut.getMonth(),
+          checkOut.getDate() - 1
         )
-        if (booked) {
-          const checkIn = new Date(booked.checkIn)
-          const checkOut = new Date(booked.checkOut)
-          const newCheckOut = new Date(
-            checkOut.getFullYear(),
-            checkOut.getMonth(),
-            checkOut.getDate() - 1
-          )
-          colors = [...colors, ...getColors(checkIn, checkOut)]
-          labels.push({
-            start: checkIn,
-            end: newCheckOut,
-            text: 'booked',
-            textColor: '#1e1e1ecc'
-          })
-          invalids.push({
-            start: checkIn,
-            end: newCheckOut
-          })
-          endDate = checkOut
-        } else if (new Date(price.date) >= endDate) {
-          labels.push({
-            date: new Date(price.date),
-            text: price.text,
-            textColor: price.textColor
-          })
-        }
+        colors = [...colors, ...getColors(checkIn, checkOut)]
+        labels.push({
+          start: checkIn,
+          end: newCheckOut,
+          text: 'booked',
+          textColor: '#1e1e1ecc'
+        })
+        invalids.push({
+          start: checkIn,
+          end: newCheckOut
+        })
+        endDate = checkOut
+      } else if (new Date(price.date) >= endDate) {
+        labels.push({
+          date: new Date(price.date),
+          text: price.text,
+          textColor: price.textColor
+        })
       }
-      myLabels.value = labels
-      myInvalid.value = invalids
-      myColors.value = [...colors, ...monthColors]
-    },
-    'jsonp'
-  )
+    }
+    myLabels.value = labels
+    myInvalid.value = invalids
+    myColors.value = [...colors, ...monthColors]
+  })
 })
 </script>
 

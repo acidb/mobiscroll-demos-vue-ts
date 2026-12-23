@@ -209,13 +209,9 @@ function handleSnackbarClose() {
 }
 
 onMounted(() => {
-  getJson(
-    'https://trial.mobiscroll.com/meal-planner/',
-    (events: MbscCalendarEvent[]) => {
-      myMeals.value = events
-    },
-    'jsonp'
-  )
+  getJson('https://node.mobiscroll.com/trial/meal-planner/', (events: MbscCalendarEvent[]) => {
+    myMeals.value = events
+  })
 })
 </script>
 

@@ -39,12 +39,11 @@ function handleInputChange(ev: Event) {
   timer.value = setTimeout(() => {
     if (searchText.length > 0) {
       getJson(
-        'https://trial.mobiscroll.com/searchevents/?text=' + searchText,
+        'https://node.mobiscroll.com/trial/searchevents/?text=' + searchText,
         (data: MbscCalendarEvent[]) => {
           listEvents.value = data
           displayResults.value = true
-        },
-        'jsonp'
+        }
       )
     } else {
       displayResults.value = false
@@ -58,11 +57,10 @@ function handlePageLoading(args: MbscPageLoadingEvent) {
 
   setTimeout(() => {
     getJson(
-      'https://trial.mobiscroll.com/searchevents/?start=' + start + '&end=' + end,
+      'https://node.mobiscroll.com/trial/searchevents/?start=' + start + '&end=' + end,
       (data: MbscCalendarEvent[]) => {
         calEvents.value = data
-      },
-      'jsonp'
+      }
     )
   })
 }

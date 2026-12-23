@@ -168,13 +168,9 @@ function handleToastClose() {
 }
 
 onMounted(() => {
-  getJson(
-    'https://trial.mobiscroll.com/drag-drop-events/',
-    (events) => {
-      myEvents.value = events
-    },
-    'jsonp'
-  )
+  getJson('https://node.mobiscroll.com/trial/drag-drop-events/', (events) => {
+    myEvents.value = events
+  })
   if (sortableCont.value) {
     sortableInstance.value = new Sortable(sortableCont.value, {
       animation: 150,

@@ -48,14 +48,13 @@ function handleChange(ev: Event) {
 
 onMounted(() => {
   getJson(
-    'https://trial.mobiscroll.com/filter-resource-events/',
+    'https://node.mobiscroll.com/trial/filter-resource-events/',
     (events: MbscCalendarEvent[]) => {
       myEvents.value = events
       filteredEvents.value = myEvents.value.filter(
         (e) => selectedResources.value.indexOf(e.resource as number) !== -1
       )
-    },
-    'jsonp'
+    }
   )
 })
 </script>

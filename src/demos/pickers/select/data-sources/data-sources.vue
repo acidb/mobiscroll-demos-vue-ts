@@ -48,7 +48,7 @@ const myData = [
 ]
 
 onMounted(() => {
-  getJson('https://trial.mobiscroll.com/content/languages.json', (resp) => {
+  getJson('https://node.mobiscroll.com/trial/content/languages.json', (resp) => {
     remoteData.value = resp
   })
 })

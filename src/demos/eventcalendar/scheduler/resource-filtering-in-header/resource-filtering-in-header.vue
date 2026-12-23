@@ -63,19 +63,15 @@ function handleChange(ev: Event) {
 }
 
 onMounted(() => {
-  getJson(
-    'https://trial.mobiscroll.com/custom-events/',
-    (events: MbscCalendarEvent[]) => {
-      myEvents.value = events.map((e) => {
-        e.color = myResources.find((r) => r.id === e.participant)!.color
-        return e
-      })
-      filteredEvents.value = myEvents.value.filter(
-        (e) => selectedResources.value.indexOf(e.participant) !== -1
-      )
-    },
-    'jsonp'
-  )
+  getJson('https://node.mobiscroll.com/trial/custom-events/', (events: MbscCalendarEvent[]) => {
+    myEvents.value = events.map((e) => {
+      e.color = myResources.find((r) => r.id === e.participant)!.color
+      return e
+    })
+    filteredEvents.value = myEvents.value.filter(
+      (e) => selectedResources.value.indexOf(e.participant) !== -1
+    )
+  })
 })
 </script>
 
