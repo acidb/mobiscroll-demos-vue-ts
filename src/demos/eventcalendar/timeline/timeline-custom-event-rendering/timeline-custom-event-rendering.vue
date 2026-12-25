@@ -88,7 +88,7 @@ function myDefaultEvent() {
 }
 
 const myView: MbscEventcalendarView = {
-  timeline: { type: 'day' }
+  timeline: { type: 'day', columnWidth: 'medium' }
 }
 </script>
 
@@ -225,11 +225,6 @@ const myView: MbscEventcalendarView = {
 
 .md-timeline-template-title {
   color: #666;
-}
-
-.md-timeline-template .mbsc-timeline-column,
-.md-timeline-template .mbsc-timeline-header-column {
-  min-width: 100px;
 }
 
 .md-timeline-template .mbsc-timeline-resource,

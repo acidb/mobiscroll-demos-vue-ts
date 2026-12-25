@@ -435,7 +435,7 @@ function handleSelectedDateChange(args: MbscSelectedDateChangeEvent) {
         <MbscButton
           color="secondary"
           startIcon="close"
-          cssClass="mds-cell-template-back"
+          cssClass="mbsc-button-block mds-cell-template-back"
           @click="setSelectedView(previousView)"
           >Back to calendar</MbscButton
         >
@@ -507,9 +507,8 @@ function handleSelectedDateChange(args: MbscSelectedDateChangeEvent) {
 }
 
 .mds-cell-template-back.mbsc-button {
-  width: 100%;
   height: 32px;
-  margin: 0 6px;
+  margin: 0;
   padding: 0 12px;
   display: none;
 }

@@ -531,6 +531,7 @@ const myView: MbscEventcalendarView = {
     endDay: 5,
     eventDisplay: 'fill',
     type: 'month',
+    columnWidth: 'large',
     resolutionHorizontal: 'day',
     startDay: 1
   }
@@ -652,10 +653,6 @@ function extendDefaultEvent(args: MbscNewEventData) {
 
 .mds-timeline-cell-content .mbsc-timeline-row-gutter {
   height: 55px;
-}
-
-.mds-timeline-cell-content .mbsc-timeline-column {
-  width: 110px;
 }
 
 .mds-timeline-cell-content-badge {

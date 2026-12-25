@@ -63,7 +63,7 @@ function handleClose() {
             <MbscButton
               variant="outline"
               color="primary"
-              className="md-mobile-picker-button"
+              className="mbsc-button-block md-mobile-picker-button"
               @click="openPicker"
               >Show picker
             </MbscButton>
@@ -117,7 +117,6 @@ input.md-mobile-picker-input {
   line-height: 36px;
   float: right;
   margin: 6px 0;
-  width: 100%;
 }
 
 .mbsc-col-no-padding {
