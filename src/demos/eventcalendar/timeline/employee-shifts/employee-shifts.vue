@@ -722,6 +722,7 @@ function handleShiftDeleteClick() {
   <MbscPopup
     display="bottom"
     :buttons="popupButtons"
+    :closeOnOverlayClick="false"
     :contentPadding="false"
     :fullScreen="true"
     :isOpen="isPopupOpen"

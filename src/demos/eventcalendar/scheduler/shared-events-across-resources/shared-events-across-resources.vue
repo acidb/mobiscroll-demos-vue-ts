@@ -189,6 +189,7 @@ function handlePopupClose() {
     display="anchored"
     :anchor="popupAnchor"
     :buttons="popupButtons"
+    :closeOnOverlayClick="false"
     :contentPadding="false"
     :touchUi="false"
     :width="350"

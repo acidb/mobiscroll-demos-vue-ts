@@ -341,6 +341,7 @@ function handleColorPickerClose() {
   />
   <MbscPopup
     display="bottom"
+    :closeOnOverlayClick="false"
     :contentPadding="false"
     :fullScreen="true"
     :scrollLock="false"

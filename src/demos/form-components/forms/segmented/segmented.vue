@@ -57,7 +57,7 @@ setOptions({
     <div class="mbsc-form-group">
       <div class="mbsc-form-group-title">Disabled</div>
       <MbscSegmentedGroup name="org" disabled>
-        <MbscSegmented value="individual" :defaultChecked="true">Idividual</MbscSegmented>
+        <MbscSegmented value="individual" :defaultChecked="true">Individual</MbscSegmented>
         <MbscSegmented value="team">Team</MbscSegmented>
         <MbscSegmented value="company">Company</MbscSegmented>
       </MbscSegmentedGroup>

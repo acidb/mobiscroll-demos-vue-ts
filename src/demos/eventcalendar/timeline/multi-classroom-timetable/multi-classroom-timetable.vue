@@ -79,7 +79,7 @@ onMounted(() => {
     <template #timelineDay="day">
       <div class="md-timetable-day">
         <div class="md-timetable-day-name">{{ formatDate('DDDD', day.date) }}</div>
-        <div>{{ formatDate('MM/DD/YYY', day.date) }}</div>
+        <div>{{ formatDate('MM/DD/YYYY', day.date) }}</div>
       </div>
     </template>
     <template #timelineEventContent="event">

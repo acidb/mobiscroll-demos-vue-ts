@@ -24,7 +24,9 @@ const mySelectedDate = ref<MbscDateType>(new Date())
 const dayView: MbscEventcalendarView = { agenda: { type: 'day' } }
 
 function handleDateChange(args: MbscDatepickerChangeEvent) {
-  mySelectedDate.value = args.value as MbscDateType
+  if (args.value) {
+    mySelectedDate.value = args.value
+  }
 }
 
 function handleSelectedDateChange(args: MbscSelectedDateChangeEvent) {

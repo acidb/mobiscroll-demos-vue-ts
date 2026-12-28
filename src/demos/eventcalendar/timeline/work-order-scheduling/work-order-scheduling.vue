@@ -494,6 +494,7 @@ function myDefaultEvent() {
   <MbscPopup
     display="bottom"
     :fullScreen="true"
+    :closeOnOverlayClick="false"
     :contentPadding="false"
     :headerText="popupHeaderText"
     :anchor="popupAnchor"

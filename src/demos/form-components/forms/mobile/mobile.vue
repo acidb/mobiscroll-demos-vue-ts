@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { MbscInput, MbscPage, setOptions /* localeImport */ } from '@mobiscroll/vue'
+import { MbscCheckbox, MbscInput, MbscPage, setOptions /* localeImport */ } from '@mobiscroll/vue'
+import { ref } from 'vue'
 
 setOptions({
   // locale,
   // theme
 })
+
+const deductFromStore = ref<boolean>(true)
 </script>
 
 <template>
@@ -23,5 +26,10 @@ setOptions({
       <MbscInput label="Business" placeholder="Business" />
       <MbscInput label="Fax" placeholder="Fax" />
     </div>
+    <MbscCheckbox
+      v-model="deductFromStore"
+      label="Deduct Product/Consumable From Store"
+      description="Remove the Product/Consumable from your store by work order product"
+    />
   </MbscPage>
 </template>

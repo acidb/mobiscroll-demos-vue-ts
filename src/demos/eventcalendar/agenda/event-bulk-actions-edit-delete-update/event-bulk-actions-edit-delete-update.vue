@@ -26,7 +26,7 @@ setOptions({
 })
 
 const calRef = ref<typeof MbscEventcalendar>()
-const confirmMessage = ref('')
+const eventsToDelete = ref<MbscCalendarEvent[]>([])
 const menuAction = ref('')
 const menuAnchor = ref<HTMLElement>()
 const menuOpen = ref(false)
@@ -45,13 +45,18 @@ const menuData = [
 ]
 
 function updateSelectedEvents() {
+  const events = selectedEvent.value ? [selectedEvent.value] : selectedEvents.value
+  if (events.length === 0) {
+    return
+  }
   const updatedEvents = [...myEvents.value]
-  const events =
-    selectedEvents.value.length === 0 && selectedEvent.value
-      ? [selectedEvent.value]
-      : selectedEvents.value
   for (const event of events) {
     const index = updatedEvents.findIndex((x) => x.id === event.id)
+    if (index === -1) {
+      continue
+    }
+    // Start from the event in the list, not from the selected one
+    const updatedEvent = { ...updatedEvents[index] }
     // Handle recurring event occurrence
     if (event.recurring) {
       // Create a new event, with updated color and id
@@ -61,32 +66,30 @@ function updateSelectedEvents() {
         id: event.id + '_' + formatDate('YYYY-MM-DD', event.start as Date),
         recurring: undefined
       }
-      // Update the original event with a recurring exception
-      const updatedEvent = event.original!
-      const updatedExceptionDates = (updatedEvent.recurringException || []) as Date[]
-      updatedExceptionDates.push(event.start as Date)
-      updatedEvent.recurringException = updatedExceptionDates
-      updatedEvents.splice(index, 1, updatedEvent)
       updatedEvents.push(newEvent)
+      // Update the original event with a recurring exception
+      updatedEvent.recurringException = [
+        ...((updatedEvent.recurringException as Date[]) || []),
+        event.start as Date
+      ]
     } else {
       // Update the event color
-      const updatedEvent = { ...event, color: 'orange' }
-      updatedEvents.splice(index, 1, updatedEvent)
+      updatedEvent.color = 'orange'
     }
+    updatedEvents.splice(index, 1, updatedEvent)
   }
   myEvents.value = updatedEvents
   selectedEvents.value = []
-  toastMessage.value = "All selected event's color changed to orange"
+  toastMessage.value = "All selected events' color changed to orange"
   isToastOpen.value = true
 }
 
 function deleteSelectedEvents() {
-  const events =
-    selectedEvents.value.length === 0 && selectedEvent.value
-      ? [selectedEvent.value]
-      : selectedEvents.value
-  confirmMessage.value = events.map((e) => e.title).join(', ')
-  isConfirmOpen.value = true
+  const events = selectedEvent.value ? [selectedEvent.value] : selectedEvents.value
+  if (events.length > 0) {
+    eventsToDelete.value = events
+    isConfirmOpen.value = true
+  }
 }
 
 function selectAllEvents() {
@@ -103,27 +106,26 @@ function resetSelection() {
 
 function handleConfirmClose(result: boolean) {
   if (result) {
-    const events =
-      selectedEvents.value.length === 0 && selectedEvent.value
-        ? [selectedEvent.value]
-        : selectedEvents.value
     const updatedEvents = [...myEvents.value]
-    for (const event of events) {
+    for (const event of eventsToDelete.value) {
       const index = updatedEvents.findIndex((x) => x.id === event.id)
+      if (index === -1) {
+        continue
+      }
       // Handle recurring event occurrence
       if (event.recurring) {
         // Update the original event with a recurring exception
-        const updatedEvent = event.original!
-        const updatedExceptionDates = (updatedEvent.recurringException || []) as Date[]
-        updatedExceptionDates.push(event.start as Date)
-        updatedEvent.recurringException = updatedExceptionDates
+        const updatedEvent = { ...updatedEvents[index] }
+        updatedEvent.recurringException = [
+          ...((updatedEvent.recurringException as Date[]) || []),
+          event.start as Date
+        ]
         updatedEvents.splice(index, 1, updatedEvent)
       } else {
         // Remove the event
         updatedEvents.splice(index, 1)
       }
     }
-
     myEvents.value = updatedEvents
     selectedEvents.value = []
     toastMessage.value = 'Deleted'
@@ -144,19 +146,27 @@ function handleEventUpdate(args: MbscEventUpdateEvent) {
 function handleEventDelete() {
   if (!isConfirmOpen.value) {
     deleteSelectedEvents()
-    return false
   }
+  return false
 }
 
 function handleEventRightClick(args: MbscEventClickEvent) {
   args.domEvent.preventDefault()
-  selectedEvent.value = args.event
+  // The days of a repeating event have the same id
+  const isSelected = selectedEvents.value.some(
+    (e) =>
+      e.id === args.event.id && +new Date(e.start as Date) === +new Date(args.event.start as Date)
+  )
+  // The menu acts on the selected events, or on this event if it is not one of them
+  selectedEvent.value = isSelected ? undefined : args.event
   menuAnchor.value = args.domEvent.target
   menuOpen.value = true
 }
 
 function handleSelectedEventsChange(args: MbscSelectedEventsChangeEvent) {
-  selectedEvents.value = args.events
+  if (args.events) {
+    selectedEvents.value = args.events
+  }
 }
 
 function handleMenuChange(args: MbscSelectChangeEvent) {
@@ -171,6 +181,7 @@ function handleMenuChange(args: MbscSelectChangeEvent) {
 function handleMenuClose() {
   menuAction.value = ''
   menuOpen.value = false
+  selectedEvent.value = undefined
 }
 
 function handleDeleteKey(ev: KeyboardEvent) {
@@ -226,7 +237,7 @@ onMounted(() => {
           <div class="mbsc-form-group-title">Currently selected</div>
           <div class="mds-bulk-actions-event-list mbsc-padding mbsc-flex-1-1">
             <ul>
-              <li v-for="event in selectedEvents" :key="event.id">{{ event.title }}</li>
+              <li v-for="(event, index) in selectedEvents" :key="index">{{ event.title }}</li>
             </ul>
           </div>
         </div>
@@ -236,7 +247,7 @@ onMounted(() => {
       okText="Delete"
       title="Are you sure you want to delete the following events?"
       :isOpen="isConfirmOpen"
-      :message="confirmMessage"
+      :message="eventsToDelete.map((e) => e.title).join(', ')"
       @close="handleConfirmClose"
     />
     <MbscToast :message="toastMessage" :isOpen="isToastOpen" @close="isToastOpen = false" />

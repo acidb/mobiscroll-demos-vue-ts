@@ -43,7 +43,7 @@ function handleDateChange(args: MbscDatepickerChangeEvent) {
 
 onMounted(() => {
   getJson(
-    'https://node.mobiscroll.com/trial/filter-resource-events/ ',
+    'https://node.mobiscroll.com/trial/filter-resource-events/',
     (events: MbscCalendarEvent[]) => {
       myEvents.value = events
     }

@@ -411,7 +411,7 @@ function loadPopupForm(event: any) {
 }
 
 function getCustomRule() {
-  let recurringRule: MbscRecurrenceRule = {}
+  let recurringRule: MbscRecurrenceRule | undefined
   const d = editFromPopup.value ? popupEventDates.value[0] : new Date(tempEvent.value.start)
   const weekday = d.getDay()
   const monthday = d.getDate()
@@ -804,6 +804,14 @@ function handleSelectedDateChange(args: MbscSelectedDateChangeEvent) {
   calendarSelectedDate.value = args.date
 }
 
+function handlePopupClose() {
+  if (!isEdit.value) {
+    // Refresh the list, if add popup was canceled, to remove the temporary event
+    myEvents.value = [...myEvents.value]
+  }
+  isPopupOpen.value = false
+}
+
 onMounted(() => {
   populateMonthDays(1, 'monthly')
   populateMonthDays(1, 'yearly')
@@ -830,6 +838,7 @@ onMounted(() => {
   <MbscPopup
     cssClass="md-recurring-event-editor-popup"
     display="bottom"
+    :closeOnOverlayClick="false"
     :contentPadding="false"
     :fullScreen="true"
     :scrollLock="false"
@@ -839,7 +848,7 @@ onMounted(() => {
     :buttons="popupButtons"
     :isOpen="isPopupOpen"
     :responsive="responsivePopup"
-    @close="isPopupOpen = false"
+    @close="handlePopupClose"
   >
     <div class="mbsc-form-group">
       <MbscInput label="Title" v-model="popupEventTitle" />

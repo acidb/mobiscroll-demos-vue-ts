@@ -238,7 +238,8 @@ onMounted(() => {
       <div
         :class="
           'mds-resource-sort-header mds-resource-sort-' +
-          getSortArrow('busyHours', data.date.getTime())
+          getSortArrow('busyHours', data.date.getTime()) +
+          (data.isActive ? ' mds-resource-sort-today' : '')
         "
         @click="sortResources('busyHours', data.date.getTime())"
       >
@@ -332,6 +333,11 @@ onMounted(() => {
   line-height: 25px;
   padding: 0 5px;
   font-size: 14px;
+}
+
+.mds-resource-sort-today {
+  color: var(--mbsc-eventcalendar-accent);
+  font-weight: 600;
 }
 
 .mds-resource-sort-header::after {

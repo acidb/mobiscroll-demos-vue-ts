@@ -207,9 +207,9 @@ const myView: MbscEventcalendarView = {
 // Mobiscroll resource hover events
 function handleCellHoverIn(args: MbscCellHoverEvent) {
   const endDate = new Date(args.date)
-  endDate.setHours(endDate.getHours() + 1)
-  const date = formatDate('DDDD MMM D, YYYY, HA - ', args.date)
-  const time = formatDate('HA', endDate)
+  endDate.setMinutes(endDate.getMinutes() + 30)
+  const date = formatDate('DDDD MMM D, YYYY, h:mm A - ', args.date)
+  const time = formatDate('h:mm A', endDate)
 
   cellDate.value = date + time
   cellEventNr.value = args.events ? args.events.length : 0

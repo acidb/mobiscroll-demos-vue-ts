@@ -180,6 +180,7 @@ function handleToastClose() {
           display="anchored"
           headerText="Assign task"
           :width="400"
+          :closeOnOverlayClick="false"
           :contentPadding="false"
           :touchUi="false"
           :buttons="['ok']"
