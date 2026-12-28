@@ -430,7 +430,7 @@ function handleSelectedDateChange(args: MbscSelectedDateChangeEvent) {
     </template>
 
     <template #header>
-      <MbscCalendarNav cssClass="mds-cell-template-nav"></MbscCalendarNav>
+      <MbscCalendarNav class="mds-cell-template-nav"></MbscCalendarNav>
       <div class="mds-cell-template-view-controls mbsc-flex-1-0">
         <MbscButton
           color="secondary"

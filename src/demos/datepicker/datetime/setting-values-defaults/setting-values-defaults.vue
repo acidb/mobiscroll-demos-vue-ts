@@ -27,7 +27,9 @@ const nowButtons = [
       now.value = new Date()
       nowRef.value.instance.close()
     }
-  }
+  },
+  'set',
+  'cancel'
 ]
 
 const customButtons = [

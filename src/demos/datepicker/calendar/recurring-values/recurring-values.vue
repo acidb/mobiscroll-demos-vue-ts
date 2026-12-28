@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MbscDatepicker, setOptions /* localeImport */ } from '@mobiscroll/vue'
+import { dyndatetime } from '../../../../dyndatetime'
 
 setOptions({
   // locale,
@@ -10,10 +11,10 @@ const myInvalid = [
   {
     recurring: {
       repeat: 'daily', // Possible values: 'daily', 'weekly', 'monthly', 'yearly'
-      from: '2020-12-01', // The start date of the occurrences
-      until: '2021-01-31' // The end date of the occurrences
+      from: dyndatetime('y,m,1'), // The start date of the occurrences
+      until: dyndatetime('y,m+2,0') // The end date of the occurrences
     },
-    recurringException: ['2020-12-30', new Date(2020, 11, 31)], // Can contain string or date object
+    recurringException: [dyndatetime('y,m,d'), new Date(dyndatetime('y,m,d+1'))], // Can contain string or date object
     recurringExceptionRule: {
       repeat: 'monthly',
       day: 10

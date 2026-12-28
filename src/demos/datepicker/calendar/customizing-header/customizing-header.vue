@@ -24,9 +24,9 @@ const myCalendarType = ref<'month' | 'week'>('week')
 
   <MbscDatepicker :controls="['calendar']" display="inline">
     <template #header>
-      <MbscCalendarPrev cssClass="custom-prev" />
-      <MbscCalendarNav cssClass="custom-nav" />
-      <MbscCalendarNext cssClass="custom-next" />
+      <MbscCalendarPrev class="custom-prev" />
+      <MbscCalendarNav class="custom-nav" />
+      <MbscCalendarNext class="custom-next" />
     </template>
   </MbscDatepicker>
 
@@ -48,13 +48,15 @@ const myCalendarType = ref<'month' | 'week'>('week')
     display="inline"
   >
     <template #header>
-      <MbscCalendarNav cssClass="custom-view-nav" />
+      <MbscCalendarNav class="custom-view-nav" />
       <div class="custom-view">
         <MbscSegmentedGroup v-model="myCalendarType">
           <MbscSegmented value="week" icon="material-date-range"></MbscSegmented>
           <MbscSegmented value="month" icon="material-event-note"></MbscSegmented>
         </MbscSegmentedGroup>
       </div>
+      <MbscCalendarPrev />
+      <MbscCalendarNext />
     </template>
   </MbscDatepicker>
 

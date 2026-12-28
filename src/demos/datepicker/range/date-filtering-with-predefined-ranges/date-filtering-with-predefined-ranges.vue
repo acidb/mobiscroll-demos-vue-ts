@@ -26,6 +26,8 @@ const monday = now.getDate() - day + (day === 0 ? -6 : 1)
 const startDate = dyndatetime('y,m,d')
 const endDate = dyndatetime('y,m,d + 6')
 
+const inputRef = ref<any>(null)
+const popupAnchor = ref<any>(null)
 const startInput = ref<any>(null)
 const endInput = ref<any>(null)
 const dateInput = ref<string>('')
@@ -45,7 +47,7 @@ const respPopup: MbscResponsiveOptions<MbscPopupOptions> = {
           const date = selectedDate.value
 
           changeInputValue(date[0], date[1] || date[0])
-          isPopupOpen.value = true
+          isPopupOpen.value = false
         }
       },
       'cancel'
@@ -55,7 +57,6 @@ const respPopup: MbscResponsiveOptions<MbscPopupOptions> = {
     breakpoint: 559,
     buttons: [],
     display: 'anchored',
-    anchor: document.querySelector('.date-filter-input') as HTMLInputElement,
     anchorAlign: 'start',
     touchUi: false,
     scrollLock: false,
@@ -114,10 +115,10 @@ function handleSelectChange(event: MbscSelectChangeEvent) {
 
     switch (s) {
       case 'today':
-        selectedDate.value = ['2021-09-15T00:00', '2021-09-15T00:00']
+        selectedDate.value = [dyndatetime('y,m,d'), dyndatetime('y,m,d')]
         break
       case 'yesterday':
-        selectedDate.value = ['2021-09-14T00:00', '2021-09-14T00:00']
+        selectedDate.value = [dyndatetime('y,m,d-1'), dyndatetime('y,m,d-1')]
         break
       case 'last-week':
         selectedDate.value = [
@@ -126,13 +127,13 @@ function handleSelectChange(event: MbscSelectChangeEvent) {
         ]
         break
       case 'last-month':
-        selectedDate.value = ['2021-08-01T00:00', '2021-08-31T00:00']
+        selectedDate.value = [dyndatetime('y,m-1,1'), dyndatetime('y,m,0')]
         break
       case 'last-7-days':
-        selectedDate.value = ['2021-09-09T00:00', '2021-09-15T00:00']
+        selectedDate.value = [dyndatetime('y,m,d-6'), dyndatetime('y,m,d')]
         break
       case 'last-30-days':
-        selectedDate.value = ['2021-08-17T00:00', '2021-09-15T00:00']
+        selectedDate.value = [dyndatetime('y,m,d-29'), dyndatetime('y,m,d')]
         break
       default:
         break
@@ -143,15 +144,17 @@ function handleSelectChange(event: MbscSelectChangeEvent) {
 
 function handleCalendarChange() {
   disableInput.value = false
+  selected.value = 'custom'
 }
 
 function handleInputClick() {
+  popupAnchor.value = inputRef.value.instance.nativeElement
   isPopupOpen.value = true
 }
 
 function changeInputValue(start: string, end: string) {
   const locale = options.locale || {}
-  const dateFormat = locale.dateFormat || 'DD/MM/YYYY'
+  const dateFormat = locale.dateFormat || 'MM/DD/YYYY'
 
   dateInput.value =
     formatDate(dateFormat, new Date(start)) + ' - ' + formatDate(dateFormat, new Date(end))
@@ -181,6 +184,7 @@ onMounted(() => {
   <MbscPage>
     <div class="mbsc-form-group">
       <MbscInput
+        ref="inputRef"
         v-model="dateInput"
         inputStyle="box"
         labelStyle="stacked"
@@ -189,6 +193,7 @@ onMounted(() => {
     </div>
     <MbscPopup
       className="demo-date-filtering-popup"
+      :anchor="popupAnchor"
       :responsive="respPopup"
       :isOpen="isPopupOpen"
       @close="handlePopupClose"

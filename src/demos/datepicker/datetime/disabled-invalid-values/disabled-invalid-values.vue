@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MbscDatepicker, setOptions /* localeImport */ } from '@mobiscroll/vue'
+import { dyndatetime } from '../../../../dyndatetime'
 
 setOptions({
   // locale,
@@ -7,8 +8,8 @@ setOptions({
 })
 
 const myInvalids = [
-  '2020-02-12',
-  '2020-05-20',
+  dyndatetime('y,m,d-2'),
+  dyndatetime('y,m,d+2'),
   {
     recurring: {
       repeat: 'weekly',
@@ -42,12 +43,12 @@ const myInvalids = [
     }
   },
   {
-    start: '2020-03-15',
-    end: '2020-03-30'
+    start: dyndatetime('y,m,d-12'),
+    end: dyndatetime('y,m,d-6')
   },
   {
-    start: '2020-07-05',
-    end: '2020-08-20'
+    start: dyndatetime('y,m,d+6'),
+    end: dyndatetime('y,m,d+12')
   }
 ]
 </script>

@@ -186,8 +186,10 @@ function changeTripType(args: MbscDatepickerTempChangeEvent) {
           />
         </div>
         <div class="mbsc-col-6">
+          <!-- The key gives a new, empty input when the type changes -->
           <MbscInput
             ref="returnBooking"
+            :key="trip"
             label="Return"
             inputStyle="outline"
             labelStyle="stacked"

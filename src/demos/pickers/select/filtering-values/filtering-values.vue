@@ -7,6 +7,7 @@ setOptions({
   // theme
 })
 
+const allAirports = ref<any>([])
 const remoteData = ref<any>([])
 const names = [
   { text: 'Abigail Hodges', value: 1 },
@@ -34,6 +35,9 @@ function remoteFiltering(filterText: string) {
       for (const item of data) {
         airports.push({ text: item.name, value: item.code })
       }
+      if (!filterText) {
+        allAirports.value = airports
+      }
       remoteData.value = airports
     }
   )
@@ -42,6 +46,11 @@ function remoteFiltering(filterText: string) {
 function handleFilter(ev: any) {
   remoteFiltering(ev.filterText)
   return false
+}
+
+// Show the whole list again after a search
+function handleClose() {
+  remoteData.value = allAirports.value
 }
 
 onMounted(() => {
@@ -75,6 +84,7 @@ onMounted(() => {
             inputStyle="box"
             placeholder="Please select..."
             @filter="handleFilter"
+            @close="handleClose"
           />
         </div>
       </div>

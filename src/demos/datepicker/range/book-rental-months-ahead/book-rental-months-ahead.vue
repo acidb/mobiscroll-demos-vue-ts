@@ -212,7 +212,7 @@ onMounted(() => {
         labels.push({
           start: checkIn,
           end: newCheckOut,
-          text: 'booked',
+          title: 'booked',
           textColor: '#1e1e1ecc'
         })
         invalids.push({
@@ -223,7 +223,7 @@ onMounted(() => {
       } else if (new Date(price.date) >= endDate) {
         labels.push({
           date: new Date(price.date),
-          text: price.text,
+          title: price.text,
           textColor: price.textColor
         })
       }

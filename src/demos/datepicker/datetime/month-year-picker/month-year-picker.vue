@@ -19,13 +19,12 @@ const until = new Date(now.getFullYear() + 10, now.getMonth())
       <MbscDatepicker
         :controls="['date']"
         dateFormat="MM/YYYY"
-        dateWheels="DD MMMM YYYY"
+        dateWheels="MMMM YYYY"
+        :min="now"
         :max="until"
         label="Expiration"
         placeholder="Required"
-        value="12/2025"
       />
-      <!-- :min="today" -->
       <MbscInput label="Security" placeholder="3-digit CVV"></MbscInput>
     </div>
   </MbscPage>

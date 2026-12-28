@@ -90,7 +90,7 @@ function getDatetimes(d: Date, callback: any) {
           })
           invalid = [...invalid, ...booking.invalid]
         } else {
-          invalid.push(d)
+          invalid.push(bDate)
         }
       }
       callback({ labels: labels, invalid: invalid })
@@ -130,7 +130,7 @@ function getBookings(d: Date, callback: any) {
 
 <template>
   <MbscPage>
-    <div class="dms-calendar-booking">
+    <div class="md-calendar-booking">
       <div class="mbsc-form-group">
         <div class="mbsc-form-group-title">Single date & appointment booking</div>
         <MbscDatepicker
