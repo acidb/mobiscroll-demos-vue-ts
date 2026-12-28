@@ -7,6 +7,11 @@ import {
   MbscRadioGroup,
   setOptions /* localeImport */
 } from '@mobiscroll/vue'
+import type {
+  MbscDatepickerControl,
+  MbscDatepickerTempChangeEvent,
+  MbscDateType
+} from '@mobiscroll/vue'
 import { ref } from 'vue'
 
 setOptions({
@@ -27,6 +32,7 @@ const myInvalid = [
   },
   new Date(now.getFullYear(), now.getMonth(), 25)
 ]
+const bookingControls: MbscDatepickerControl[] = ['calendar']
 const calendarRef = ref<any>(null)
 const outboundInput = ref<any>(null)
 const returnInput = ref<any>(null)
@@ -44,12 +50,12 @@ const flightButtons = ref<any>([
   'set'
 ])
 
-function changeTripType() {
-  const startDate = calendarRef.value.instance.getTempVal()[0]
+function changeTripType(args: MbscDatepickerTempChangeEvent) {
+  const startDate = (args.value as MbscDateType[])[0]
   flightButtons.value = [
     'cancel',
     {
-      disabled: startDate != undefined,
+      disabled: !startDate,
       handler: () => {
         booking.value = [startDate, null]
         calendarRef.value.instance.close()
@@ -196,7 +202,7 @@ function changeTripType() {
           <MbscDatepicker
             ref="calendarRef"
             v-model="booking"
-            :controls="['calendar']"
+            :controls="bookingControls"
             select="range"
             :buttons="flightButtons"
             :min="min"

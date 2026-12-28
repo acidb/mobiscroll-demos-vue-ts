@@ -18,6 +18,7 @@ import {
 import type {
   MbscCalendarEvent,
   MbscDatepickerChangeEvent,
+  MbscDateType,
   MbscEventcalendarView,
   MbscEventClickEvent,
   MbscEventCreatedEvent,
@@ -27,7 +28,8 @@ import type {
   MbscPageLoadedEvent,
   MbscPopupButton,
   MbscResource,
-  MbscSelectChangeEvent
+  MbscSelectChangeEvent,
+  MbscSelectedDateChangeEvent
 } from '@mobiscroll/vue'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { dyndatetime } from '../../../../dyndatetime'
@@ -935,6 +937,7 @@ const calendarInvalid = ref<MbscCalendarEvent[]>([])
 const zoomLevel = ref<number>(3)
 const calView = ref<MbscEventcalendarView>(buildViewConfig(7))
 const refDate = ref<Date>(today)
+const selectedDate = ref<MbscDateType>(now)
 const visibleJobs = ref<ExternalJob[]>([])
 const jobListItems = ref<JobListItem[]>([])
 const filters = ref<Filters>({
@@ -953,10 +956,10 @@ const rangeLabel = ref<string>('')
 const rangeSelectValue = ref<string>('7')
 const rangeInputsDisabled = ref<boolean>(true)
 const calendarRangeValue = ref<[Date, Date] | null>(null)
+const isFilterOpen = ref<boolean>(false)
+const isRangeOpen = ref<boolean>(false)
 const isToastOpen = ref<boolean>(false)
 const toastMessage = ref<string>('')
-const filterPopup = ref<any>(null)
-const rangePopup = ref<any>(null)
 const rangeStartInput = ref<any>(null)
 const rangeEndInput = ref<any>(null)
 const filterAnchor = ref<HTMLElement | undefined>(undefined)
@@ -1238,8 +1241,8 @@ function applyDaysRange(days: number, startDate?: Date) {
   refDate.value = target
   calView.value = buildViewConfig(days)
   filteredResources.value = computeFilteredResources()
-  const navigateTo = today >= target && today < currentViewEnd.value ? nowRef.value : target
-  setTimeout(() => calendarInst.value?.instance?.navigate(navigateTo), 100)
+  const now = new Date()
+  selectedDate.value = now >= target && now < currentViewEnd.value ? now : target
 }
 
 function applyPendingRange() {
@@ -1251,7 +1254,7 @@ function applyPendingRange() {
   const end = new Date(start.getTime() + (days - 1) * 24 * 60 * 60 * 1000)
   rangeLabel.value = formatDate('MMM D', start) + ' – ' + formatDate('MMM D, YYYY', end)
   refreshJobList()
-  rangePopup.value?.instance?.close()
+  isRangeOpen.value = false
 }
 
 function resetEventCreationFlags() {
@@ -1316,17 +1319,20 @@ function invalidateResources(event: DispatchEvent): number | null {
   return validIds.length > 0 ? validIds[0] : null
 }
 
+function scheduleJob(job: DispatchEvent) {
+  const scheduledEvent = { ...job, status: 'scheduled', color: statusColors['scheduled'] }
+  scheduledJobIds.value = [...scheduledJobIds.value, job.id as number]
+  myEventsData.value = [...myEventsData.value, scheduledEvent]
+  visibleJobs.value = visibleJobs.value.filter((j) => j.id !== job.id)
+  jobListItems.value = jobListItems.value.filter(
+    (item) => item.type !== 'job' || item.job!.id !== job.id
+  )
+}
+
 function onEventCreated(args: MbscEventCreatedEvent) {
   const event = args.event as DispatchEvent
   if (args.action === 'externalDrop') {
-    scheduledJobIds.value = [...scheduledJobIds.value, event.id as number]
-    const scheduledEvent = { ...event, status: 'scheduled', color: statusColors['scheduled'] }
-    calendarInst.value?.instance?.updateEvent(scheduledEvent)
-    myEventsData.value = [...myEventsData.value, scheduledEvent]
-    visibleJobs.value = visibleJobs.value.filter((j) => j.id !== event.id)
-    jobListItems.value = jobListItems.value.filter(
-      (item) => item.type !== 'job' || item.job!.id !== event.id
-    )
+    scheduleJob(event)
   }
   showToast(event.from + ' → ' + event.to + ' added')
 }
@@ -1337,14 +1343,7 @@ function onEventCreateFailed(args: MbscEventCreateFailedEvent) {
   if (slot) {
     draggedEvent.start = slot.start
     draggedEvent.end = slot.end
-    calendarInst.value?.instance?.addEvent(draggedEvent)
-    if (args.action === 'externalDrop') {
-      scheduledJobIds.value = [...scheduledJobIds.value, draggedEvent.id as number]
-      visibleJobs.value = visibleJobs.value.filter((j) => j.id !== draggedEvent.id)
-      jobListItems.value = jobListItems.value.filter(
-        (item) => item.type !== 'job' || item.job!.id !== draggedEvent.id
-      )
-    }
+    scheduleJob(draggedEvent)
     setTimeout(
       () =>
         calendarInst.value?.instance?.navigateToEvent({
@@ -1364,7 +1363,9 @@ function onEventUpdateFailed(args: MbscEventUpdateFailedEvent) {
   if (slot) {
     draggedEvent.start = slot.start
     draggedEvent.end = slot.end
-    calendarInst.value?.instance?.updateEvent(draggedEvent)
+    myEventsData.value = myEventsData.value.map((ev) =>
+      ev.id === draggedEvent.id ? draggedEvent : ev
+    )
     setTimeout(
       () =>
         calendarInst.value?.instance?.navigateToEvent({
@@ -1455,6 +1456,10 @@ function onPageLoaded(args: MbscPageLoadedEvent) {
   currentViewEnd.value = args.lastDay as Date
 }
 
+function onSelectedDateChange(args: MbscSelectedDateChangeEvent) {
+  selectedDate.value = args.date
+}
+
 function getMaintenanceColor(resource: TruckResource): string {
   const status = getResourceMaintenanceStatus(
     resource,
@@ -1516,7 +1521,7 @@ const filterPopupButtons = computed<(string | MbscPopupButton)[]>(() => [
       filters.value = { ...tempFilters.value }
       filteredResources.value = computeFilteredResources(tempFilters.value)
       refreshJobList(tempFilters.value)
-      filterPopup.value?.instance?.close()
+      isFilterOpen.value = false
       showToast('Filters applied')
     }
   }
@@ -1525,7 +1530,7 @@ const filterPopupButtons = computed<(string | MbscPopupButton)[]>(() => [
 function openFilterPopup(e: MouseEvent) {
   tempFilters.value = { ...filters.value }
   filterAnchor.value = e.target as HTMLElement
-  filterPopup.value?.instance?.open()
+  isFilterOpen.value = true
 }
 
 function handleZoom(zoom: number) {
@@ -1542,7 +1547,6 @@ function goLive() {
   const days = currentRangeDays.value
   const end = new Date(start.getTime() + (days - 1) * 24 * 60 * 60 * 1000)
   rangeLabel.value = formatDate('MMM D', start) + ' – ' + formatDate('MMM D, YYYY', end)
-  setTimeout(() => calendarInst.value?.instance?.navigate(now))
   refreshJobList()
 }
 
@@ -1625,7 +1629,7 @@ onUnmounted(() => {
   <MbscPage cssClass="mds-dispatch-page">
     <div class="mds-dispatch-outer mbsc-flex-col">
       <div class="mds-dispatch-custom-header mbsc-flex">
-        <MbscButton variant="flat" @click="rangePopup?.instance?.open()">
+        <MbscButton variant="flat" @click="isRangeOpen = true">
           <span class="mds-dispatch-range-label">{{ rangeLabel }}</span>
         </MbscButton>
         <div class="mds-dispatch-header-right mbsc-flex">
@@ -1733,6 +1737,7 @@ onUnmounted(() => {
               :showControls="false"
               cssClass="mds-dispatch-calendar"
               :refDate="refDate"
+              :selectedDate="selectedDate"
               :zoomLevel="zoomLevel"
               :view="calView"
               :data="calendarData"
@@ -1745,6 +1750,7 @@ onUnmounted(() => {
               @event-drag-end="onEventDragEnd"
               @event-click="onEventClick"
               @page-loaded="onPageLoaded"
+              @selected-date-change="onSelectedDateChange"
             >
               <template #resourceHeader>
                 <div class="mbsc-flex mbsc-align-items-center mbsc-font mds-dispatch-search">
@@ -1825,7 +1831,8 @@ onUnmounted(() => {
     </div>
 
     <MbscPopup
-      ref="filterPopup"
+      :isOpen="isFilterOpen"
+      @close="isFilterOpen = false"
       :buttons="filterPopupButtons"
       :contentPadding="false"
       display="anchored"
@@ -1854,7 +1861,11 @@ onUnmounted(() => {
       </div>
     </MbscPopup>
 
-    <MbscPopup ref="rangePopup" :responsive="rangePopupResponsive">
+    <MbscPopup
+      :isOpen="isRangeOpen"
+      @close="isRangeOpen = false"
+      :responsive="rangePopupResponsive"
+    >
       <div class="mds-dispatch-range-popup">
         <div class="mbsc-grid mbsc-no-padding">
           <div class="mbsc-row">
@@ -1887,7 +1898,7 @@ onUnmounted(() => {
               </div>
               <div class="mds-dispatch-range-desktop-btns mbsc-button-group-justified">
                 <MbscButton @click="applyPendingRange()">Apply</MbscButton>
-                <MbscButton @click="rangePopup?.instance?.close()">Cancel</MbscButton>
+                <MbscButton @click="isRangeOpen = false">Cancel</MbscButton>
               </div>
             </div>
             <div class="mbsc-col-sm-8 mbsc-pull-sm-4">
