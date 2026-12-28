@@ -27,7 +27,7 @@ function openAnchored() {
     <div class="mbsc-form-group">
       <div class="mbsc-form-group-title">Try different display modes</div>
       <div class="mbsc-form-group mbsc-button-group-block">
-        <MbscButton ref="buttonRef" @click="openAnchored">Try anhored display mode</MbscButton>
+        <MbscButton ref="buttonRef" @click="openAnchored">Try anchored display mode</MbscButton>
         <MbscButton @click="isTopOpen = true">Try top display mode</MbscButton>
         <MbscButton @click="isCenterOpen = true">Try center display mode</MbscButton>
         <MbscButton @click="isBottomOpen = true">Try bottom display mode</MbscButton>
