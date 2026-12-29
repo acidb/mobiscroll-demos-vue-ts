@@ -14,8 +14,8 @@ RTL support is built in and can be explicitly controlled through the `rtl` optio
 
 ## Implementation instructions
 
-- Use a datepicker with `controls: ['date']` and `display: 'inline'`. `['date']` shows a month, a day, and a year wheel.
-- Set `rtl: true` to mirror the layout of the wheels: the month, the day, and the year follow each other from right to left. Without it, they go from left to right.
+- Use a datepicker with `controls: ['datetime']` and `display: 'inline'`. `['datetime']` puts the date on one wheel, next to the time wheels.
+- Set `rtl: true` to mirror the layout of the wheels: the date, the hour, the minute, and AM/PM follow each other from right to left. Without it, they go from left to right.
 - Bind it as a boolean, `:rtl="true"`.
 - `rtl` sets only the direction of the layout. It doesn't translate the day and month names.
 - For a right-to-left language, set its `locale` (such as `localeAr`, `localeHe`, or `localeFa`) instead. It translates the texts and brings the right-to-left layout with it, so `rtl` isn't needed. When `rtl` is not set, it is inherited from the `locale`.
@@ -23,10 +23,10 @@ RTL support is built in and can be explicitly controlled through the `rtl` optio
 
 ## What this demo shows
 
-- A wheel-style inline date picker with a right-to-left layout.
+- A wheel-style inline date and time picker with a right-to-left layout.
 - **RTL layout** The order of the wheels is mirrored, so they start on the right. The texts stay English, because the demo sets no `locale`.
 - **Inline date picker** The picker is directly in the page without an input, by using inline display mode.
-- **Date selection** Separate scrollable wheels let users select the month, the day, and the year, from right to left. The selected values appear in a central selection area, with the neighboring values above and below them.
+- **Date and time selection** Separate scrollable wheels let users select the date, the hour, the minute, and AM/PM, from right to left. The current date is labeled `Today`, and the other dates show an abbreviated weekday, month, and day. The selected values appear in a central selection area, with the neighboring values above and below them.
 - **Scrolling behavior** Users can scroll vertically through neighboring values to move between dates, including dates in other months or years.
 
 ## Best for

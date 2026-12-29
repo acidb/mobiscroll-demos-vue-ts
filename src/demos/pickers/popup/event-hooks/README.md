@@ -7,7 +7,7 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 The popover ships with different hooks for deep customization.
 Events are triggered through the lifecycle of the component where you can tie in custom functionality and code.
 
-While users interact with the UI events like `onInit`, `onOpen`, `onPosition` ... will be triggered.
+While users interact with the UI events like `init`, `open`, `position` ... will be triggered.
 
 - **For a complete list of events go to the documentation** See available lifecycle events →
 
@@ -27,7 +27,6 @@ While users interact with the UI events like `onInit`, `onOpen`, `onPosition` ..
 - `anchor` is the DOM element of the button. Bind `:anchor` to a `ref()`, and set it to `buttonRef.value.instance.nativeElement` in the `@click` handler of the button, before the popup opens. `buttonRef` is the template ref of the button.
 - Opening is declarative: keep the open state in a `ref()`, and bind it to `:isOpen`. The `@click` of the button sets it to `true`. `@close` has to set it back to `false`: the popup doesn't close by itself while `isOpen` is `true`.
 - `buttons: ['ok', 'cancel']` shows the two predefined buttons.
-- `showOverlay: false` turns off the overlay behind the popup. A click outside still closes it.
 
 ## What this demo shows
 
@@ -36,7 +35,7 @@ While users interact with the UI events like `onInit`, `onOpen`, `onPosition` ..
 - **Anchored layout** The popup appears next to the button, below it if there is enough space, with an arrow that points at the button.
 - **Custom content** The popup contains a logo, the heading `Welcome to our website!`, and a line of text.
 - **Button actions** A gray `Cancel` and a blue `Ok` button at the bottom dismiss the popup.
-- **Visual separation** A shadow separates the popup from the underlying content. The demo turns the overlay off, so the page isn't darkened.
+- **Visual separation** A shadow separates the popup from the underlying content. On touch devices, a modal overlay darkens the page too.
 - **Event handlers** The handlers are empty, as a place for your own code, so nothing is displayed when an event fires.
 
 ## Best for

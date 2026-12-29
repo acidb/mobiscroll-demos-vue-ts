@@ -10,7 +10,7 @@ For a great booking experience a good date picker is essential. The best impleme
 
 - Set `select: 'range'` and `controls: ['calendar']` on the datepicker; `min`/`max` bound the selectable window (e.g. `min: <today>`, `max: <today + 6 months>`) to prevent picking past dates.
 - The demo doesn't set `display`. With a mouse, the picker opens at its input by default.
-- `pages: 2` shows two months side by side across all five examples.
+- `responsive: { xsmall: { pages: 1 }, medium: { pages: 2 } }` shows two months side by side from 768px, and one month on narrower screens, across all five examples.
 - **Also possible, not in this demo:** `rangeStartLabel`/`rangeEndLabel` (e.g. `'Outbound'`/`'Return'`) rename the built-in `Start`/`End` range labels shown above the calendar.
 - Single-input mode needs no extra wiring beyond `select: 'range'`; two-input mode sets `startInput`/`endInput` to separate Outbound/Return inputs.
 - Pass the template refs of the two inputs: `:startInput="outboundInput"` and `:endInput="returnInput"`, with `<MbscInput ref="outboundInput" />`, `<MbscInput ref="returnInput" />`, and a `ref(null)` for each in the script.
@@ -21,7 +21,6 @@ For a great booking experience a good date picker is essential. The best impleme
 - Bind the `MbscRadioGroup` with `v-model` to a `ref('round')`, and use it in `:select="trip == 'oneway' ? 'date' : 'range'"` and in `:disabled` of the Return input. Pass it to the Return `MbscInput` as `:key` too: a new `key` replaces it with an empty input.
 - With `select: 'date'`, the picker shows its own input. Pass it the `label`, `inputStyle`, `labelStyle` and `placeholder` of the Outbound input, and hide the separate Outbound `MbscInput` with `display: none` in this mode.
 - The footer buttons can be customized through the `buttons` option. Without it, a picker that opens from an input has a cancel and a set button on touch devices, and none with a mouse.
-- The first example sets `buttons: ['set', 'cancel']`.
 - The fifth example has a custom action button object between the two predefined ones: `buttons: ['cancel', { text: 'One way only', disabled, handler }, 'set']`. The button is disabled until the first date is selected.
 - `@temp-change` fires while the user is still choosing dates. In its handler, take the start of the range picked so far from the event's `value[0]`, and set the `ref` bound to `:buttons` to a new array, with `disabled: !startDate`.
 - The custom button's handler sets `[start, null]` as the value, a one-way selection, and closes the picker.
@@ -40,10 +39,10 @@ For a great booking experience a good date picker is essential. The best impleme
 - **Custom button** The fifth example uses a single input and adds a custom `One way only` button to the footer of the range picker, between the `Cancel` and `Set` buttons. This provides an alternative way to book a one-way flight directly from the picker. It is active once the first date is selected.
 - **Input behavior** With a mouse, the range picker opens below the input, without a backdrop. Clicking outside the picker closes it.
 - **Start and end fields** Clickable `Start` and `End` fields appear above the calendar, except in the one-way mode of the fourth example. The active field has a white background, while the inactive field has a gray background. A clear button appears in the active field when it has a value.
-- **Month view** Every example displays two months at the same time, with past dates disabled, and also the dates more than six months ahead. A fixed weekday header shows abbreviated day names from Sunday through Saturday, with dates arranged in a grid below.
+- **Month view** Every example displays two months at the same time, and one month on screens narrower than `768px`. Past dates are disabled, and also the dates more than six months ahead. A fixed weekday header shows abbreviated day names from Sunday through Saturday, with dates arranged in a grid below.
 - **Month navigation** Drag the calendar left or right to navigate between months.
 - **Day cell states** Hovering over a day highlights its number with a gray background. The first selected day becomes the range start and the second becomes the range end. Selected dates and the dates between them are visually highlighted. The number of the current date is blue.
-- **Footer actions** The first and the fifth example have a gray `Cancel` button that discards the changes, and a blue `Set` button that confirms the selected date range. Until a valid range is selected, the `Set` button remains inactive. The other pickers have no buttons with a mouse: selecting the end of the range applies it and closes the picker.
+- **Footer actions** The fifth example has a gray `Cancel` button that discards the changes, and a blue `Set` button that confirms the selected date range. Until a valid range is selected, the `Set` button remains inactive. The other pickers have no buttons with a mouse: selecting the end of the range applies it and closes the picker.
 - **Touch devices** All pickers have the `Cancel` and `Set` buttons on touch devices, and open over a darkened backdrop.
 - **Input value** The selected date or date range is displayed in the corresponding input using a month, day, and year format, such as `12/30/2026 - 12/31/2026`. A one-way flight shows only the outbound date.
 

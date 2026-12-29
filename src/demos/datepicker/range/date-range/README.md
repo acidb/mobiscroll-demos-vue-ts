@@ -16,7 +16,7 @@ Set up the range picker for date pair selection. Regardless if you are intereste
 
 - Set `select: 'range'` with `controls: ['calendar']` for a calendar-grid range picker, or `controls: ['date']` for a date scroller/dropdown range picker.
 - The value of a range is an array with the start and the end, `[start, end]`. The end is `null` while only the start is selected.
-- On the inline calendar, set `calendarType: 'month'` (the default) with `pages: 2` to show two months side by side; `display: 'inline'` embeds it directly on the page. The date scroller has `display: 'inline'` too.
+- On the inline calendar, set `calendarType: 'month'` (the default) with `responsive: { xsmall: { pages: 1 }, small: { pages: 2 } }` to show two months side by side from 576px, and one month below that, where two don't fit. For an inline picker, the width of its own place on the page counts. `display: 'inline'` embeds it directly on the page. The date scroller has `display: 'inline'` too.
 - The pickers with inputs set neither `display` nor `pages`: they open in a popup when an input is clicked, with one month.
 - **Also possible, not in this demo: a fixed length.** Use `select: 'preset-range'` instead of `select: 'range'` to constrain selection to a fixed-length window rather than free start/end picking; `firstSelectDay` sets the weekday on which the selection starts (`0`–`6`, Sunday–Saturday), and `selectSize` sets the fixed number of days in the range.
 - With one input, the picker renders the input itself. Set its text with `label` and `placeholder`, and its look with `inputStyle: 'outline'` and `labelStyle: 'stacked'`. The input shows both the start and the end.
@@ -26,7 +26,7 @@ Set up the range picker for date pair selection. Regardless if you are intereste
 ## What this demo shows
 
 - Shows four range picker examples for selecting start and end dates.
-- **Inline calendar** This example displays two months in an inline calendar for range selection.
+- **Inline calendar** This example displays two months in an inline calendar for range selection, and one month where the page is narrow, as on a phone.
 - **Inline date scroller** This example uses an inline date scroller with month, day, and year wheels. Clicking the `End` field switches to the end of the range.
 - **Input-triggered calendar** This example opens a one-month range calendar when the input is clicked. The input shows the whole range.
 - **Separate start and end inputs** This example uses separate inputs for the start and end dates. Clicking either of them opens the same one-month range calendar.

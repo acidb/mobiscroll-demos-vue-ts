@@ -4,7 +4,7 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 
 ## Demo description
 
-Enable filtering by setting the filter option to `true`. Filtering happens on the client side by default, however remote filtering can be implemented using the onFilter event.
+Enable filtering by setting the filter option to `true`. Filtering happens on the client side by default, however remote filtering can be implemented using the @filter event.
 
 ## Implementation instructions
 
@@ -15,19 +15,19 @@ Enable filtering by setting the filter option to `true`. Filtering happens on th
 - Bind the handler as `@filter` on `<MbscSelect>`. It loads the results with `getJson(url, callback)`, and the callback saves them in the `ref` that `:data` is bound to.
 - The remote example also calls the same fetch-and-populate function once at the start with an empty `filterText`, so the picker has an initial option list before the user types anything. It keeps this whole list for the next step.
 - Set the whole list back as `data` in `@close`, because the search box is empty again when the picker opens the next time. The first load is in `onMounted`.
-- `display: 'center'` (local example) vs `display: 'anchored'` (remote example) are independent of filtering — they only control whether the picker opens as a centered modal or an anchored dropdown.
+- `display: 'anchored'` (both examples) is independent of filtering — it only controls that the picker opens as an anchored dropdown.
 
 ## What this demo shows
 
 - Two select examples displayed side by side demonstrate filtering with local and remote data.
-- **Select inputs** Clicking the left input opens its picker in the center of the screen. Clicking the right input opens its picker next to the input, below it if there is enough space. On touch devices, focusing an input opens its picker too, over a darkened backdrop.
+- **Select inputs** Clicking either input opens its picker next to the input, below it if there is enough space. On touch devices, focusing the input opens it too, over a darkened backdrop.
 - **Input behavior** Clicking outside an open picker closes it.
 - **Filtering** Entering a name in the search field filters the available options, and shows `No results` when nothing matches. The left example filters local data, while the right example filters remote data.
 - **Picker content** Each picker displays a predefined list of options in a popup, with a mouse as a list, on touch devices as a wheel: the option in the middle, on a gray band, is the selected one.
 - **Hover state** Hovering over an option highlights it.
 - **Selection** With a mouse, the selected option is marked with a checkmark. On touch devices, scrolling or tapping brings an option to the middle.
 - **Scrolling** Users can scroll through the available options.
-- **Footer actions** The left picker has a gray `Cancel` button that discards the change, and a blue `Set` button that confirms the selection. The right picker has them on touch devices only. With a mouse it has no buttons: a selection goes into the input at once.
+- **Footer actions** On touch devices, a gray `Cancel` button discards the change, and a blue `Set` button confirms the selection. With a mouse there are no buttons: a selection goes into the input at once.
 - **Input value** The input shows the text of the selected option.
 
 ## Best for

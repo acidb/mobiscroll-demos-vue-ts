@@ -17,7 +17,7 @@ Set up the range picker for date & time pair selection. Regardless if you are in
 - Set `select: 'range'` on the datepicker for every configuration below — it is what turns single-value selection into start/end range selection.
 - The value of a range is an array with the start and the end, `[start, end]`. The end is `null` while only the start is selected.
 - Use `controls: ['calendar', 'time']` for a calendar paired with a scroller-style time picker, or `controls: ['calendar', 'timegrid']` to pair the calendar with a time grid instead of scroller wheels. Without any other option, the slots of the grid are 30 minutes apart.
-- Use `controls: ['datetime']` alone for the compact combined date-and-time scroller/dropdown layout (the inline scroller and the single input). The separate inputs use `controls: ['calendar', 'time']`.
+- Use `controls: ['datetime']` alone for the compact combined date-and-time scroller/dropdown layout (the inline scroller, the single input, and the separate inputs).
 - Set `display: 'inline'` to render the picker directly on the page, or omit `display` to open it from an input.
 - With one input, the picker renders the input itself. Set its text with `label` and `placeholder`, and its look with `inputStyle: 'outline'` and `labelStyle: 'stacked'`. The input shows both the start and the end.
 - With separate start and end inputs, use one picker for both, and bind the two inputs with `:startInput` and `:endInput`. Give each `MbscInput` a template ref: `const startInput = ref(null)`, `<MbscInput ref="startInput" />`, and `:startInput="startInput"` on the picker. The end works the same way.
@@ -30,7 +30,7 @@ Set up the range picker for date & time pair selection. Regardless if you are in
 - **Calendar + time grid** A month calendar paired with a time grid at 30-minute increments, suited for slot-based selection.
 - **Date-time scroller** A compact inline scroller combining date and time in a single control for both the start and end values.
 - **Single input with popover/dropdown** One input field that opens a date-time range scroller in a popup on touch devices and as a dropdown with a mouse.
-- **Separate start and end inputs** Same responsive behavior as the single-input example, but with dedicated input fields for the start and end date-time, and with a calendar and a time picker. Clicking either input opens the same picker.
+- **Separate start and end inputs** Same responsive behavior as the single-input example, but with dedicated input fields for the start and end date-time. Clicking either of them opens the same picker.
 - **Start and end fields** In all examples the selected start and end date-times are displayed above the picker component, in clickable `Start` and `End` fields. Clicking the `End` field switches to selecting the end.
 - **Footer actions** On touch devices the picker opens at the bottom of the screen over a darkened backdrop (in the iOS theme). A gray `Cancel` button discards the change, and a blue `Set` button confirms the selected range. Until a start and an end are selected, the `Set` button remains inactive. With a mouse there are no buttons, because a selection goes into the input at once.
 - **Input value** The selected date-times appear in the input, such as `12/15/2026 9:05 AM`. The single input shows both, with a dash between them.

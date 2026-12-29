@@ -6,9 +6,10 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 
 The date picker can be used on a Mobiscroll input or any other input part of an existing form.
 
-There are two ways to use the date picker:
+There are three ways to use the date picker:
 
-- Initialize it on a single input, either Mobiscroll or non-Mobisroll input.
+- Use it on an existing input by using the `inputComponent` prop
+- Let the component generate the Mobiscroll input. Give it the extra styling and overrides through options
 - Embed the picker without an input. This can be the page itself or a more complex popup
 
 Set the inlineStyle option to match the embedded picker to the outline or box inputs of a form, and try the three styles with the Standard, Outline and Box switch in the demo.

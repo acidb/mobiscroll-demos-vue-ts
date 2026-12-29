@@ -4,7 +4,7 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 
 ## Demo description
 
-When scheduling across multiple groups of resources it sometimes is helpful to provide summaries and aggregate calculations on a group level. These dynamically calculated values can be presented as custom templated events in resource parent rows. Whenever new bookings are made, updated or deleted, use the `event-created`, `event-update` and `event-deleted` lifecycle events to update the aggregates for their parent resource.
+When scheduling across multiple groups of resources it sometimes is helpful to provide summaries and aggregate calculations on a group level. These dynamically calculated values can be presented as custom templated events in resource parent rows. Whenever new bookings are made, updated or deleted, use the `event-created`, `event-updated` and `event-deleted` lifecycle events to update the aggregates for their parent resource.
 
 As we are working with variable event heights, make sure to set `eventHeight: 'variable'`
 which can be configured under the `view`. This is necessary if the actual booked events have a different height than the summary events (for parent resources).
@@ -19,11 +19,11 @@ which can be configured under the `view`. This is necessary if the actual booked
 - Add ~66 regular events (all `allDay: true`), each assigned to a child resource. Every event carries two custom numeric properties: `distance` (miles) and `consumption` (gallons). Use `dyndatetime` offsets relative to today for dates.
 - Enable `clickToCreate: true`, `dragToMove: true`. Set `dragToCreate: false`, `dragToResize: false`, `eventOverlap: false`. Provide `extendDefaultEvent` to supply defaults for newly created events (`title: 'New event'`, `name: 'John Doe'`, `distance: 42`, `consumption: 6`, `allDay: true`).
 - **Summary (aggregate) events** — generated programmatically, not from user input:
-  - For each visible day and each parent resource, create one summary event object: `{ id: parentId + dayTimestamp, isSummary: true, allDay: true, start: day, end: day, resource: parentId, distance: 0, consumption: 0 }`.
+  - For each visible day and each parent resource, create one summary event object: `{ id: parentId + dayTimestamp, isSummary: true, editable: false, allDay: true, start: day, end: day, resource: parentId, distance: 0, consumption: 0 }`. `editable: false` keeps users from moving or deleting a total.
   - Iterate over all non-summary events; for each, derive the parent resource ID by splitting the child resource ID on `_` (e.g. `'orlando_1'.split('_')[0]` → `'orlando'`). Add the event's `distance` and `consumption` to the matching (parent, day) summary object.
   - Estimated cost is computed in the render layer: `Math.round(consumption * 3.706)`.
   - Merge the original events and the generated summaries into a single array and pass it to the calendar's `data` prop.
-- **Refresh cycle**: Store original events in a mutable ref (not state). On `onPageLoading`, capture `args.firstDay` / `args.lastDay`, then call the aggregate recalculation in a `setTimeout`. On `onEventCreated`, `onEventUpdated`, and `onEventDeleted`, update the events ref and call the same recalculation.
+- **Refresh cycle**: Keep the original events in a `ref()`, and the merged array in a second one, which is bound to `:data`. On `@page-loading`, capture `args.firstDay` / `args.lastDay`, then call the aggregate recalculation. On `@event-created` and `@event-deleted`, add the event to the original events or remove it, and call the same recalculation. `@event-updated` calls it too.
 - **Custom resource column** (`renderResource` / `resourceTemplate` / `resource` slot): check `res.isParent` — if true, render `name` + `address`; otherwise render `car`, licence plate, and vehicle type.
 - **Custom event content** (`renderTimelineEventContent` / `timelineEventContentTemplate` / `timeline-event-content` slot): check `event.currentResource.isParent` — if true (summary row), render "Total dist.", "Total cons.", "Est. cost" aggregates; otherwise render the booking title, driver name, estimated distance/consumption, and formatted pick-up / drop-off times using `formatDate('hh:mm A', ...)`.
 
