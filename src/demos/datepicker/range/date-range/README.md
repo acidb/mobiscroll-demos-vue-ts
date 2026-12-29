@@ -15,26 +15,28 @@ Set up the range picker for date pair selection. Regardless if you are intereste
 ## Implementation instructions
 
 - Set `select: 'range'` with `controls: ['calendar']` for a calendar-grid range picker, or `controls: ['date']` for a date scroller/dropdown range picker.
-- On the calendar variant, set `calendarType: 'month'` with `pages: 2` to show two months side by side; `display: 'inline'` embeds it directly on the page, while omitting `display` (or using `'anchored'`) opens it below an input.
-- Use `select: 'preset-range'` instead of `select: 'range'` to constrain selection to a fixed-length window rather than free start/end picking; `firstSelectDay` sets which day of the range is clickable to anchor the selection, and `selectSize` sets the fixed number of days in the range.
-- To drive the picker from two separate fields instead of one, pass `startInput`/`endInput`: React/Vue pass input element refs, Angular passes template reference variables via `[startInput]`/`[endInput]`, and JS/jQuery pass CSS selector strings (e.g. `'#start'`, `'#end'`).
-- `touchUi` controls whether the scroller/dropdown variants render as a scroller (touch) or dropdown (pointer); it has no effect on the calendar-grid variant.
+- The value of a range is an array with the start and the end, `[start, end]`. The end is `null` while only the start is selected.
+- On the inline calendar, set `calendarType: 'month'` (the default) with `pages: 2` to show two months side by side; `display: 'inline'` embeds it directly on the page. The date scroller has `display: 'inline'` too.
+- The pickers with inputs set neither `display` nor `pages`: they open in a popup when an input is clicked, with one month.
+- **Also possible, not in this demo: a fixed length.** Use `select: 'preset-range'` instead of `select: 'range'` to constrain selection to a fixed-length window rather than free start/end picking; `firstSelectDay` sets the weekday on which the selection starts (`0`–`6`, Sunday–Saturday), and `selectSize` sets the fixed number of days in the range.
+- With one input, the picker renders the input itself. Set its text with `label` and `placeholder`, and its look with `inputStyle: 'outline'` and `labelStyle: 'stacked'`. The input shows both the start and the end.
+- With separate start and end inputs, use one picker for both, and bind the two inputs with `:startInput` and `:endInput`. Give each `MbscInput` a template ref: `const startInput = ref(null)`, `<MbscInput ref="startInput" />`, and `:startInput="startInput"` on the picker. The end works the same way.
+- `touchUi` isn't set in this demo, so its default, `'auto'`, applies. On touch devices the wheels are a touch-friendly scroller, and a picker with an input opens in a popup with `Cancel` and `Set` buttons. With a mouse the wheels are a compact list, and the picker opens as a dropdown next to the input, without buttons. Set `touchUi: true` or `touchUi: false` to get one of the two on every device.
 
 ## What this demo shows
 
-- Shows five range picker examples for selecting start and end dates.
-- **Inline calendar** The first example displays two months in an inline calendar for range selection.
-- **Inline date scroller** The second example uses an inline date scroller designed for touch interaction.
-- **Preset date range** The third example displays a two-month inline calendar with preset selection parameters instead of unrestricted start and end date selection.
-- **Input-triggered calendar** The fourth example opens a two-month range calendar below an input when the input is clicked.
-- **Separate start and end inputs** The fifth example uses separate inputs for the start and end dates and opens a two-month range calendar for each input.
-- **Popup behavior** Clicking outside the picker closes it.
-- **Start and end controls** Clickable start and end inputs appear above the calendar header. The active input has a white background, while the inactive input has a gray background. A clear button appears after a range is selected.
+- Shows four range picker examples for selecting start and end dates.
+- **Inline calendar** This example displays two months in an inline calendar for range selection.
+- **Inline date scroller** This example uses an inline date scroller with month, day, and year wheels. Clicking the `End` field switches to the end of the range.
+- **Input-triggered calendar** This example opens a one-month range calendar when the input is clicked. The input shows the whole range.
+- **Separate start and end inputs** This example uses separate inputs for the start and end dates. Clicking either of them opens the same one-month range calendar.
+- **Popup behavior** With a mouse, the calendar opens next to the input, and selecting the end of the range closes it. Clicking outside the popup closes it too.
+- **Start and end fields** Clickable `Start` and `End` fields appear at the top of the pickers. The active field has a white background, while the inactive field has a gray background. A clear button appears in the active field when it has a value.
 - **Month view** A fixed weekday header displays abbreviated day names from Sunday through Saturday, with dates arranged in a grid below.
 - **Month navigation** Drag the calendar left or right to move between months.
-- **Day states** Hovering over a day highlights its number with a gray background. The first selected day sets the range start, and the second sets the range end. Selected days are highlighted in blue. The current date is highlighted by default and remains blue when another date is selected.
-- **Footer actions** In the input-based examples, `Cancel` discards the change and `Set` confirms the selected date range. The `Set` button remains inactive until a complete range is selected.
-- **Input value** Selecting `Set` displays the confirmed range in the input using a month, day, and year format.
+- **Day states** Hovering over a day highlights its number with a gray background. The first selected day sets the range start, and the second sets the range end. Both are highlighted in blue, with a light blue band between them. The number of the current date is blue.
+- **Footer actions** On touch devices the picker opens at the bottom of the screen over a darkened backdrop (in the iOS theme). A gray `Cancel` button discards the change, and a blue `Set` button confirms the selected range. Until a start and an end are selected, the `Set` button remains inactive. With a mouse there are no buttons, because a selection goes into the input at once.
+- **Input value** The selected dates appear in the input in a month, day, and year format, such as `12/15/2026 - 12/20/2026`. With separate inputs, each one shows its own date.
 
 ## Best for
 

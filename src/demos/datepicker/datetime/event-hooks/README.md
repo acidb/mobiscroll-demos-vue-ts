@@ -16,22 +16,31 @@ While users interact with the UI events like `change`, `set`, `init` ... will be
 
 ## Implementation instructions
 
-- Use `controls: ['date']` on an input-triggered `Datepicker` (`display: 'anchored'` by default, no explicit `display` set) with a stacked-label, box-style input.
-- Wire the lifecycle hooks: `onCancel`, `onChange`, `onClose`, `onDestroy`, `onInit`, `onOpen`, `onPageChange`, `onPageLoaded`, `onPageLoading`, `onTempChange` — each handler receives `(event, inst)` in React/JS/jQuery (Angular: bound via `(onX)="..."` receiving `$event`; Vue: `@cancel`, `@change`, `@close`, `@destroy`, `@init`, `@open`, `@page-change`, `@page-loaded`, `@page-loading`, `@temp-change`). Note `onCellClick`/`onCellHoverIn`/`onCellHoverOut`/`onLabelClick` are not part of this datetime-view demo's hook list (unlike the calendar-view equivalent) since there is no month grid to hover/click cells on.
-- Each hook handler fires with the described event name; the firing order and frequency reflect which user interactions and API calls trigger which hook.
-- Calling `setVal(null)` programmatically fires `onChange`; calling `.open()` programmatically fires `onOpen`.
-- Confirming a selection displays the value in the input using the picker's default date format.
+- Use an input-based datepicker with `controls: ['calendar']`.
+- No `display` is set: with a mouse the picker opens in a popup next to the input, on touch devices at the bottom of the screen (in the iOS theme).
+- Give the picker a stacked label and a box-style input: `label: 'Date'`, `labelStyle: 'stacked'`, `inputStyle: 'box'`, and a `placeholder`.
+- Wire the lifecycle hooks as event listeners: `@cancel`, `@change`, `@close`, `@destroy`, `@init`, `@open`, `@page-change`, `@page-loaded`, `@page-loading`, and `@temp-change`. Each handler receives the data of the event, with the instance of the picker in its `inst` property.
+- `@init` fires when the picker is created, and `@destroy` when it is removed. `@open` fires when it opens, and `@close` when it closes. `@cancel` fires too when it is closed with the `Cancel` button or by a click outside.
+- Note the distinction between `@change` (the value changes) and `@temp-change` (the selection in the picker changes). With a `Set` button, the default on touch devices, `@temp-change` fires at each selection, and `@change` only when `Set` confirms it. With a mouse there is no `Set` button, so both fire at each selection.
+- On touch devices `@temp-change` also fires when the picker is created. `@change` doesn't fire then.
+- `@page-loading` and `@page-loaded` fire when the calendar opens and each time the month changes. `@page-change` fires only when the month changes.
+- **Also possible, not in this demo:** `@cell-click`, `@cell-hover-in`, and `@cell-hover-out` fire for the days of the calendar, and `@label-click` when the calendar has `labels`.
+- **Also possible, not in this demo: opening the picker from code.** Set `isOpen: true`. It fires `@open`, the same as a click on the input. Set `isOpen` back to `false` in `@close`. Closing it with `isOpen: false` from code fires neither `@close` nor `@cancel`. While `isOpen` is set, also to `false`, a click on the input doesn't open the picker by itself. A value that is set from code doesn't fire `@change`. A new date fires `@temp-change` instead.
+- The selected value appears in the input in the picker's default date format, `MM/DD/YYYY`.
 
 ## What this demo shows
 
-- Shows a wheel-style date picker examples for selecting a single date.
-- **Date picker with inputs** This example opens the picker when the user focuses or clicks the input.
-- **Input behavior** The picker opens at the bottom of the container over a darkened backdrop. Clicking outside the picker closes it.
-- **Date selection** Separate scrollable wheels let users select the month, day, and year. The selected values appear in a central selection area, while neighboring values remain visually subdued.
-- **Scrolling behavior** Users can scroll vertically through neighboring values to move between dates, including dates in other months or years.
-- **Footer actions** In the input-based examples, the gray `Cancel` button discards the change, while the blue `Set` button confirms the selected date.
-- **Input value** In the input-based examples, confirming a date with `Set` displays the selected value in the input using a month, day, and year format.
-- **Event log** An Event log panel is shown on the left and lists the lifecycle events fired during interactions such as event creation, hover, drag, and similar actions.
+- Shows an input-based date picker for selecting a single date from a calendar, with a handler for its lifecycle events.
+- **Event handlers** The handlers are a place for your own code. They are empty, so nothing is displayed when an event fires.
+- **Date picker with inputs** This example opens the picker when the user clicks the input. The label of the input is `Date`.
+- **Input behavior** The calendar opens in a popup next to the input. With a mouse, selecting a day puts it into the input and closes the popup. Clicking outside the popup closes it too.
+- **Header navigation** The month and year label in the upper-left corner opens the month and year picker. The previous and next arrow buttons on the right navigate between months.
+- **Month view** A fixed weekday header displays abbreviated day names from Sunday through Saturday, with dates arranged in a grid below.
+- **Month navigation** Drag the calendar left or right to move between months.
+- **Day cell states** Hovering over a day gives its number a gray background. Selecting a day gives its number a blue background. The current date is highlighted by default and remains blue when another date is selected.
+- **Adjacent months** Dates from the previous and next months use a muted style. They can be selected too.
+- **Footer actions** On touch devices the picker opens at the bottom of the screen over a darkened backdrop (in the iOS theme). A gray `Cancel` button discards the change, and a blue `Set` button confirms the selected date. With a mouse there are no buttons, because a selection goes into the input at once.
+- **Input value** The selected date appears in the input in a month, day, and year format, such as `12/18/2026`.
 
 ## Best for
 
