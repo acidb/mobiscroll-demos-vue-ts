@@ -17,6 +17,7 @@ import type {
   MbscCellClickEvent,
   MbscDateType,
   MbscEventcalendarView,
+  MbscEventDeletedEvent,
   MbscSelectedDateChangeEvent
 } from '@mobiscroll/vue'
 import { ref } from 'vue'
@@ -365,6 +366,10 @@ function getDayTemplate(args: { date: Date; events: MbscCalendarEvent[] }) {
   }
 }
 
+function handleEventDeleted(args: MbscEventDeletedEvent) {
+  myEvents.value = myEvents.value.filter((event) => event.id !== args.event.id)
+}
+
 function handleSelectedDateChange(args: MbscSelectedDateChangeEvent) {
   currentDate.value = args.date
 }
@@ -384,6 +389,7 @@ function handleSelectedDateChange(args: MbscSelectedDateChangeEvent) {
     :selectedDate="currentDate"
     @selected-date-change="handleSelectedDateChange"
     @cell-click="handleCellClick"
+    @event-deleted="handleEventDeleted"
   >
     <template #calendarDay="data">
       {{ void (dayData = getDayTemplate(data)) }}

@@ -47,7 +47,7 @@ const customButtons = [
   'cancel'
 ]
 
-const autoButtons = ['close']
+const autoButtons = ['cancel']
 
 function setBoston() {
   myCustom.value = 'bos'

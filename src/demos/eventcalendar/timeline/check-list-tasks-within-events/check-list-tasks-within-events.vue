@@ -9,6 +9,7 @@ import type {
   MbscCalendarEvent,
   MbscCalendarEventData,
   MbscEventcalendarView,
+  MbscEventDeletedEvent,
   MbscResource
 } from '@mobiscroll/vue'
 import { onMounted, ref } from 'vue'
@@ -75,6 +76,10 @@ function handleDefaultEvent() {
   }
 }
 
+function handleEventDeleted(args: MbscEventDeletedEvent) {
+  myEvents.value = myEvents.value.filter((event) => event.id !== args.event.id)
+}
+
 function handleClosePrompt(value: string | null) {
   if (value) {
     tempEvent.value!.tasks.push(value)
@@ -122,6 +127,7 @@ onMounted(() => {
     :dragToMove="true"
     :dragToResize="true"
     :extendDefaultEvent="handleDefaultEvent"
+    @event-deleted="handleEventDeleted"
   >
     <template #resource="resource">
       <div class="mds-tasks-resource-name">{{ resource.name }}</div>

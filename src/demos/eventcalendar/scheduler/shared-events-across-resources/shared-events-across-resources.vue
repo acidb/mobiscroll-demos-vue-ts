@@ -12,6 +12,7 @@ import type {
   MbscEventcalendarView,
   MbscEventClickEvent,
   MbscEventCreatedEvent,
+  MbscEventDeletedEvent,
   MbscPopupButton,
   MbscResource
 } from '@mobiscroll/vue'
@@ -155,6 +156,10 @@ function handleEventCreated(args: MbscEventCreatedEvent) {
   showPopup(args)
 }
 
+function handleEventDeleted(args: MbscEventDeletedEvent) {
+  myEvents.value = myEvents.value.filter((event) => event.id !== args.event.id)
+}
+
 function handleEventDoubleClick(args: MbscEventClickEvent) {
   isNewEvent.value = false
   showPopup(args)
@@ -184,6 +189,7 @@ function handlePopupClose() {
     :extendDefaultEvent="myDefaultEvent"
     @event-double-click="handleEventDoubleClick"
     @event-created="handleEventCreated"
+    @event-deleted="handleEventDeleted"
   />
   <MbscPopup
     display="anchored"

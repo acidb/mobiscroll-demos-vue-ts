@@ -19,6 +19,7 @@ import type {
   MbscEventcalendarView,
   MbscEventClickEvent,
   MbscEventCreatedEvent,
+  MbscEventDeletedEvent,
   MbscPopupButton,
   MbscPopupOptions,
   MbscResource,
@@ -50,6 +51,7 @@ const eventResource = ref<string | number | (string | number)[]>()
 const selectedColor = ref<string>('')
 const statusValue = ref<string>('busy')
 const editedEvent = ref<MbscCalendarEvent | null>(null)
+const deletedEvent = ref<MbscCalendarEvent | null>(null)
 const isAddEditPopupOpen = ref<boolean>(false)
 const addEditPopupAnchor = ref<HTMLElement | undefined>()
 const isColorPickerOpen = ref<boolean>(false)
@@ -61,7 +63,7 @@ const isSnackbarOpen = ref<boolean>(false)
 
 const snackbarButton = {
   action: () => {
-    myEvents.value = [...myEvents.value, editedEvent.value!]
+    myEvents.value = [...myEvents.value, deletedEvent.value!]
   },
   text: 'Undo'
 }
@@ -286,25 +288,29 @@ function handleEventCreated(args: MbscEventCreatedEvent) {
   })
 }
 
-function handleEventDeleted() {
+function deleteEvent(event: MbscCalendarEvent) {
+  myEvents.value = myEvents.value.filter((e) => e.id !== event.id)
+  deletedEvent.value = event
   isSnackbarOpen.value = true
+}
+
+function handleEventDeleted(args: MbscEventDeletedEvent) {
+  deleteEvent(args.event)
 }
 
 function handleDeleteButtonClick() {
-  const filteredEvents = myEvents.value.filter((e) => e.id !== editedEvent.value!.id)
-  myEvents.value = filteredEvents
+  deleteEvent(editedEvent.value!)
   isAddEditPopupOpen.value = false
-  isSnackbarOpen.value = true
 }
 
 function handleEventColorClick(ev: MouseEvent) {
+  selectedColor.value = eventColor.value
   colorPickerAnchor.value = ev.currentTarget as HTMLElement
   isColorPickerOpen.value = true
 }
 
 function handleColorChange(ev: MouseEvent) {
   const color: string = (ev.currentTarget as HTMLDivElement).getAttribute('data-value') || ''
-  eventColor.value = color
   selectedColor.value = color
   if (!colorPicker.value?.instance.s.buttons!.length) {
     applySelectedColor(color)
@@ -433,7 +439,7 @@ function handleColorPickerClose() {
         <div
           v-if="i < 5"
           class="mds-crud-color-value"
-          :class="{ 'mds-crud-color-value-selected': eventColor === color }"
+          :class="{ 'mds-crud-color-value-selected': selectedColor === color }"
           :data-value="color"
           @click="handleColorChange($event)"
         >
@@ -449,7 +455,7 @@ function handleColorPickerClose() {
         <div
           v-if="i >= 5"
           class="mds-crud-color-value"
-          :class="{ 'mds-crud-color-value-selected': eventColor === color }"
+          :class="{ 'mds-crud-color-value-selected': selectedColor === color }"
           :data-value="color"
           @click="handleColorChange($event)"
         >
