@@ -96,7 +96,7 @@ const myData = ref<MbscCalendarEvent[]>([
 ])
 
 const myView: MbscEventcalendarView = {
-  timeline: { type: 'month' }
+  timeline: { type: 'day' }
 }
 </script>
 

@@ -120,7 +120,7 @@ function openPopup() {
               allDay: popupEventAllDay,
               status: popupEventStatus,
               start: popupEventDates[0],
-              end: popupEventDates[1]
+              end: popupEventDates[1] || popupEventDates[0]
             }
 
             myEvents = [...myEvents, newEvent]
@@ -149,6 +149,7 @@ function openPopup() {
           select="range"
           display="anchored"
           :touchUi="true"
+          :showOverlay="false"
           :controls="popupEventAllDay ? datePickerControls : datetimePickerControls"
           :startInput="startInput"
           :endInput="endInput"

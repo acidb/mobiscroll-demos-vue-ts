@@ -15,7 +15,7 @@ const endInput = ref<any>(null)
   <MbscPage>
     <MbscDatepicker
       :controls="['calendar']"
-      :pages="2"
+      :responsive="{ xsmall: { pages: 1 }, small: { pages: 2 } }"
       select="range"
       display="inline"
       calendarType="month"

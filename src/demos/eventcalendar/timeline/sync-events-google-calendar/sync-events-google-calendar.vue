@@ -327,7 +327,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <MbscPage :className="'md-sync-events-google-cont' + (isLoading ? ' md-loading-events' : '')">
+  <MbscPage :cssClass="'md-sync-events-google-cont' + (isLoading ? ' md-loading-events' : '')">
     <MbscEventcalendar
       :view="myView"
       :data="myEvents"

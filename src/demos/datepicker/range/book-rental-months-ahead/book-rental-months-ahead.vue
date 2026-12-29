@@ -6,6 +6,7 @@ import {
   MbscCalendarNext,
   MbscCalendarPrev,
   MbscDatepicker,
+  parseDate,
   setOptions /* localeImport */
 } from '@mobiscroll/vue'
 import { onMounted, ref } from 'vue'
@@ -197,6 +198,7 @@ onMounted(() => {
     let endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0)
 
     for (const price of prices) {
+      const priceDate = parseDate('YYYY-M-D', price.date, {})
       const booked = bookings.find(
         (b: any) => formatDate('YYYY-M-D', new Date(b.checkIn)) === price.date
       )
@@ -220,9 +222,9 @@ onMounted(() => {
           end: newCheckOut
         })
         endDate = checkOut
-      } else if (new Date(price.date) >= endDate) {
+      } else if (priceDate >= endDate) {
         labels.push({
-          date: new Date(price.date),
+          date: priceDate,
           title: price.text,
           textColor: price.textColor
         })

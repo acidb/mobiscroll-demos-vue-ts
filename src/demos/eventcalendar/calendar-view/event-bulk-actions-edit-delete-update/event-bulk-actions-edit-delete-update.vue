@@ -14,6 +14,7 @@ import type {
   MbscCalendarEvent,
   MbscEventcalendarView,
   MbscEventClickEvent,
+  MbscEventCreatedEvent,
   MbscEventUpdateEvent,
   MbscPageLoadingEvent,
   MbscSelectedEventsChangeEvent
@@ -167,6 +168,10 @@ function handleEventUpdate(args: MbscEventUpdateEvent) {
   }
 }
 
+function handleEventCreated(args: MbscEventCreatedEvent) {
+  myEvents.value = [...myEvents.value, ...args.eventItems.map((item) => item.event)]
+}
+
 function handleEventDelete() {
   if (!isConfirmOpen.value) {
     deleteSelectedEvents()
@@ -249,6 +254,7 @@ onMounted(() => {
             :clickToCreate="true"
             :selectMultipleEvents="true"
             :selectedEvents="mySelectedEvents"
+            @event-created="handleEventCreated"
             @event-delete="handleEventDelete"
             @event-update="handleEventUpdate"
             @page-loading="handlePageLoading"

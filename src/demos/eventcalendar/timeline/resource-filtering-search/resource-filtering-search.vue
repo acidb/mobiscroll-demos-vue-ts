@@ -1398,6 +1398,7 @@ const resetFilters = () => {
     },
     {} as { [key: string]: boolean }
   )
+  filters.value = updatedFilters
   filterResources(updatedFilters, '')
   openToast('Filters cleared')
 }

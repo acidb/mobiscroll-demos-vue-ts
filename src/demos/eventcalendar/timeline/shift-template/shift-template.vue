@@ -4,6 +4,7 @@ import type {
   MbscCalendarColor,
   MbscCalendarEvent,
   MbscEventcalendarView,
+  MbscEventCreatedEvent,
   MbscEventDeletedEvent,
   MbscEventUpdateEvent,
   MbscResource,
@@ -188,6 +189,10 @@ const myView: MbscEventcalendarView = {
   }
 }
 
+function handleEventCreated(args: MbscEventCreatedEvent) {
+  shifts.value = [...shifts.value, args.event]
+}
+
 function handleEventDeleted(args: MbscEventDeletedEvent) {
   shifts.value = shifts.value.filter((shift) => shift.id !== args.event.id)
 }
@@ -230,6 +235,7 @@ function myDefaultEvent(ev: MbscCalendarEvent) {
     :dragToMove="true"
     :dragToResize="false"
     :extendDefaultEvent="myDefaultEvent"
+    @event-created="handleEventCreated"
     @event-deleted="handleEventDeleted"
     @event-update="handleEventUpdate"
   >

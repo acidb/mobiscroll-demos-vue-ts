@@ -224,13 +224,15 @@ function createAddPopup(event: MbscCalendarEvent, target: HTMLElement) {
 }
 
 function getEventData() {
+  const dates = eventDates.value || []
   return {
     id: eventId.value,
     title: eventTitle.value,
     description: eventDescription.value,
     allDay: eventAllDay.value,
-    start: eventDates.value[0],
-    end: eventDates.value[1],
+    // If a date is missing, use the other one, or the event's own dates
+    start: dates[0] || dates[1] || editedEvent.value!.start,
+    end: dates[1] || dates[0] || editedEvent.value!.end,
     bufferBefore: eventBuffer.value,
     color: eventColor.value,
     free: statusValue.value === 'free'

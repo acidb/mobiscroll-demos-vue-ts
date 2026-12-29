@@ -11,7 +11,10 @@ setOptions({
 const myEvents = ref<MbscCalendarEvent[]>([])
 
 const myView: MbscEventcalendarView = {
-  scheduler: { type: 'day' }
+  scheduler: {
+    type: 'week',
+    size: 2
+  }
 }
 
 onMounted(() => {

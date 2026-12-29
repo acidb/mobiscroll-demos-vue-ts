@@ -10,32 +10,47 @@ setOptions({
 
 const minDate = dyndatetime('y,m,d')
 const maxDate = dyndatetime('y,m+6,d')
-const multiple = ref([dyndatetime('y,m,11'), dyndatetime('y,m,16'), dyndatetime('y,m,17')])
+const multiple = ref([dyndatetime('y,m+1,11'), dyndatetime('y,m+1,16'), dyndatetime('y,m+1,17')])
 const singleLabels = ref([])
 const singleInvalid = ref([])
 const datetimeLabels = ref([])
 const datetimeInvalid = ref([])
 const multipleLabels = ref([])
 const multipleInvalid = ref([])
+let lastSingle: Date
+let lastDatetime: Date
+let lastMultiple: Date
 
 function handlePageLoadingSingle(event: any) {
+  lastSingle = event.firstDay
   getPrices(event.firstDay, (bookings: any) => {
-    singleLabels.value = bookings.labels
-    singleInvalid.value = bookings.invalid
+    // Skip a late answer for an earlier page
+    if (event.firstDay === lastSingle) {
+      singleLabels.value = bookings.labels
+      singleInvalid.value = bookings.invalid
+    }
   })
 }
 
 function handlePageLoadingDatetime(event: any) {
+  lastDatetime = event.firstDay
   getDatetimes(event.firstDay, (bookings: any) => {
-    datetimeLabels.value = bookings.labels
-    datetimeInvalid.value = bookings.invalid
+    // Skip a late answer for an earlier page
+    if (event.firstDay === lastDatetime) {
+      datetimeLabels.value = bookings.labels
+      datetimeInvalid.value = bookings.invalid
+    }
   })
 }
 
 function handlePageLoadingMultiple(event: any) {
+  lastMultiple = event.firstDay
   getBookings(event.firstDay, (bookings: any) => {
-    multipleLabels.value = bookings.labels
-    multipleInvalid.value = bookings.invalid
+    // Skip a late answer for an earlier page
+    if (event.firstDay === lastMultiple) {
+      multipleLabels.value = bookings.labels
+      multipleInvalid.value = bookings.invalid
+    }
   })
 }
 

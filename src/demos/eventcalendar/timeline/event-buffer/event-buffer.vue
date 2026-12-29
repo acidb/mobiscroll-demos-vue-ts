@@ -89,7 +89,7 @@ const myResources: MbscResource[] = [
 ]
 
 const myView: MbscEventcalendarView = {
-  timeline: { type: 'week' }
+  timeline: { type: 'day' }
 }
 </script>
 

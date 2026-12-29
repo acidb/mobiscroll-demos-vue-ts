@@ -13,7 +13,7 @@ setOptions({
     display="inline"
     calendarType="month"
     :controls="['calendar']"
-    :pages="2"
+    :responsive="{ xsmall: { pages: 1 }, small: { pages: 2 } }"
     :showWeekNumbers="true"
     :showOuterDays="true"
   />

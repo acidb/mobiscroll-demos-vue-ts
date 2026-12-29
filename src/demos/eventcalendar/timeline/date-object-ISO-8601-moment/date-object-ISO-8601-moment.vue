@@ -28,7 +28,6 @@ const dateObjEvents = ref<MbscCalendarEvent[]>([
     start: new Date(2020, 4, 19, 7),
     end: new Date(2020, 4, 19, 8),
     title: 'General orientation',
-    color: '#35bb5a',
     resource: 2
   }
 ])
@@ -38,7 +37,6 @@ const dateISOEvents = ref<MbscCalendarEvent[]>([
     start: '2020-05-20T07:00:00',
     end: '2020-05-20T08:00:00',
     title: 'Clever Conference',
-    color: '#a71111',
     resource: 2
   }
 ])
@@ -48,7 +46,6 @@ const dateMomentEvents = ref<MbscCalendarEvent[]>([
     start: moment([2020, 4, 21, 7]),
     end: moment([2020, 4, 21, 8]),
     title: 'Product team mtg.',
-    color: '#913aa7',
     resource: 2
   }
 ])

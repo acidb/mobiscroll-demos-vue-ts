@@ -14,6 +14,7 @@ import type {
   MbscCellClickEvent,
   MbscEventcalendarView,
   MbscEventClickEvent,
+  MbscEventCreatedEvent,
   MbscEventDeletedEvent,
   MbscPageLoadingEvent,
   MbscSelectedEventsChangeEvent
@@ -116,12 +117,9 @@ const secondToDate = ref<Date>(today)
 const originDate = ref<Date>(today)
 const isMenuOpen = ref<boolean>(false)
 const selectedEvents = ref<MbscCalendarEvent[]>([])
-const moveEvents = ref<MbscCalendarEvent[]>([])
-const pastedEvents = ref<MbscCalendarEvent[]>([])
-const deletedEvents = ref<MbscCalendarEvent[]>([])
 const action = ref<string>('')
 const snackbarMessage = ref<string>('')
-const snackbarButton = ref<any>(null)
+const snackbarButton = { action: undoEvents, text: 'Undo' }
 const isSnackbarOpen = ref<boolean>(false)
 const toastMessage = ref<any>(null)
 const isToastOpen = ref<boolean>(false)
@@ -129,17 +127,27 @@ const dummyElm = ref<any>(null)
 const menuElm = ref<any>(null)
 const firstSelectedEvents = ref<MbscCalendarEvent[]>([])
 const secondSelectedEvents = ref<MbscCalendarEvent[]>([])
+let lastChange: {
+  source: typeof firstEvents
+  taken: MbscCalendarEvent[]
+  target: typeof firstEvents
+  pasted: MbscCalendarEvent[]
+} | null = null
 
 function monthDiff(d1: Date, d2: Date) {
   return d2.getMonth() - d1.getMonth() + 12 * (d2.getFullYear() - d1.getFullYear())
 }
 
 function pasteEvents() {
-  const activeEvents = getActiveEvents()
-  const activeSelectedEvents = selectedEvents.value
-  let eventsToUpdate = [...activeEvents]
-  if (activeSelectedEvents.length > 0) {
-    for (const event of activeSelectedEvents) {
+  const isCut = action.value === 'cut'
+  const source = cutCalendar.value === 'first' ? firstEvents : secondEvents
+  const target = activeCalendar.value === 'first' ? firstEvents : secondEvents
+  const selected = selectedEvents.value
+  const isSelected = (ev: MbscCalendarEvent) => selected.some((event) => event.id === ev.id)
+  // A cut event can only be pasted while it is still in its calendar
+  const events = isCut ? source.value.filter(isSelected) : selected
+  if (events.length > 0) {
+    const pasted = events.map((event) => {
       const newEvent = Object.assign({}, event)
       const startDate = new Date(event.start as string)
       const endDate = new Date(event.end as string)
@@ -152,114 +160,44 @@ function pasteEvents() {
 
       delete newEvent.id
 
-      eventsToUpdate = [...eventsToUpdate, newEvent]
+      return newEvent
+    })
+    const message = 'Event' + (pasted.length === 1 ? '' : 's') + ' pasted'
 
-      pastedEvents.value = [...pastedEvents.value, newEvent]
-    }
+    target.value = [...target.value, ...pasted]
+    lastChange = { source, taken: isCut ? events : [], target, pasted }
 
-    if (activeCalendar.value === 'first') {
-      firstEvents.value = eventsToUpdate
-    } else {
-      secondEvents.value = eventsToUpdate
-    }
-
-    if (action.value === 'cut') {
-      let cutEvs = cutCalendar.value === 'first' ? firstEvents.value : secondEvents.value
-      moveEvents.value = [...selectedEvents.value]
-      for (const event of selectedEvents.value) {
-        cutEvs = cutEvs.filter((ev) => ev.id !== event.id)
-      }
-      if (cutCalendar.value === 'first') {
-        firstEvents.value = cutEvs
-      } else {
-        secondEvents.value = cutEvs
-      }
-
-      snackbarButton.value = {
-        action: () => {
-          let revertEvs = cutCalendar.value === 'first' ? firstEvents.value : secondEvents.value
-          for (const event of moveEvents.value) {
-            revertEvs = [...revertEvs, event]
-          }
-          if (cutCalendar.value === 'first') {
-            firstEvents.value = revertEvs
-          } else {
-            secondEvents.value = revertEvs
-          }
-
-          let cutEvs = getActiveEvents()
-          for (const event of pastedEvents.value) {
-            cutEvs = cutEvs.filter((ev) => ev.id !== event.id)
-          }
-          if (activeCalendar.value === 'first') {
-            firstEvents.value = cutEvs
-          } else {
-            secondEvents.value = cutEvs
-          }
-
-          toastMessage.value =
-            'Event' + (selectedEvents.value.length === 1 ? '' : 's') + ' reverted'
-          isToastOpen.value = true
-        },
-        text: 'Undo'
-      }
-      snackbarMessage.value = 'Event' + (selectedEvents.value.length === 1 ? '' : 's') + ' pasted'
-      dummyElm.value.focus()
+    if (isCut) {
+      source.value = source.value.filter((ev) => !isSelected(ev))
+      selectedEvents.value = []
+      snackbarMessage.value = message
       isSnackbarOpen.value = true
     } else {
-      toastMessage.value = 'Event' + (activeSelectedEvents.length === 1 ? '' : 's') + ' pasted'
+      toastMessage.value = message
       isToastOpen.value = true
     }
-    if (action.value !== 'copy') {
-      selectedEvents.value = []
-    }
+    dummyElm.value.focus()
   }
 }
 
-function getActiveEvents() {
-  return activeCalendar.value === 'first' ? firstEvents.value : secondEvents.value
-}
-
+// The selected events that are still in the calendar
 function getActiveSelectedEvents() {
-  return activeCalendar.value === 'first' ? firstSelectedEvents.value : secondSelectedEvents.value
+  const isFirst = activeCalendar.value === 'first'
+  const events = isFirst ? firstEvents.value : secondEvents.value
+  const selected = isFirst ? firstSelectedEvents.value : secondSelectedEvents.value
+  return events.filter((ev) => selected.some((event) => event.id === ev.id))
 }
 
-function deleteEvents() {
-  const activeEvents = getActiveEvents()
-  let eventsToUpdate = [...activeEvents]
-  action.value = 'delete'
-  const activeSelectedEvents = getActiveSelectedEvents()
-
-  if (activeSelectedEvents.length > 0) {
-    deletedEvents.value = activeSelectedEvents
-
-    for (const event of activeSelectedEvents) {
-      eventsToUpdate = eventsToUpdate.filter((ev) => ev.id !== event.id)
-    }
-
-    if (activeCalendar.value === 'first') {
-      firstEvents.value = eventsToUpdate
-    } else {
-      secondEvents.value = eventsToUpdate
-    }
-
-    snackbarButton.value = {
-      action: () => {
-        for (const event of activeSelectedEvents) {
-          eventsToUpdate = [...eventsToUpdate, event]
-        }
-        if (activeCalendar.value === 'first') {
-          firstEvents.value = eventsToUpdate
-        } else {
-          secondEvents.value = eventsToUpdate
-        }
-        deletedEvents.value = []
-      },
-      text: 'Undo'
-    }
-    snackbarMessage.value = 'Event' + (activeSelectedEvents.length === 1 ? '' : 's') + ' deleted'
-    dummyElm.value.focus()
+function removeEvents(deleted: MbscCalendarEvent[]) {
+  const events = activeCalendar.value === 'first' ? firstEvents : secondEvents
+  const isDeleted = (ev: MbscCalendarEvent) => deleted.some((event) => event.id === ev.id)
+  const taken = events.value.filter(isDeleted)
+  if (taken.length > 0) {
+    events.value = events.value.filter((ev) => !isDeleted(ev))
+    lastChange = { source: events, taken, target: events, pasted: [] }
+    snackbarMessage.value = 'Event' + (taken.length === 1 ? '' : 's') + ' deleted'
     isSnackbarOpen.value = true
+    dummyElm.value.focus()
   }
 }
 
@@ -273,83 +211,43 @@ function activateAction(type: string) {
 }
 
 function copyEvents() {
-  if (activeCalendar.value === 'first') {
-    if (firstSelectedEvents.value.length > 0) {
-      action.value = 'copy'
-      selectedEvents.value = firstSelectedEvents.value
-      activateAction('copy')
-    }
-  } else {
-    if (secondSelectedEvents.value.length > 0) {
-      action.value = 'copy'
-      selectedEvents.value = secondSelectedEvents.value
-      activateAction('copy')
-    }
+  const events = getActiveSelectedEvents()
+  if (events.length > 0) {
+    action.value = 'copy'
+    selectedEvents.value = events
+    activateAction('copy')
   }
 }
 
 function cutEvents() {
-  if (activeCalendar.value === 'first') {
-    if (firstSelectedEvents.value.length > 0) {
-      action.value = 'cut'
-      selectedEvents.value = firstSelectedEvents.value
-      cutCalendar.value = activeCalendar.value
-      activateAction('cut')
-      deletedEvents.value = []
-    }
-  } else {
-    if (secondSelectedEvents.value.length > 0) {
-      action.value = 'cut'
-      selectedEvents.value = secondSelectedEvents.value
-      cutCalendar.value = activeCalendar.value
-      activateAction('cut')
-      deletedEvents.value = []
-    }
+  const events = getActiveSelectedEvents()
+  if (events.length > 0) {
+    action.value = 'cut'
+    lastChange = null
+    selectedEvents.value = events
+    cutCalendar.value = activeCalendar.value
+    activateAction('cut')
   }
 }
 
+// Undo the last delete or paste
 function undoEvents() {
-  const activeEvents = getActiveEvents()
-  let eventsToUpdate = [...activeEvents]
-  if (action.value === 'delete') {
-    for (const event of deletedEvents.value) {
-      eventsToUpdate = [...eventsToUpdate, event]
+  if (lastChange) {
+    const { source, taken, target, pasted } = lastChange
+    target.value = target.value.filter((ev) => !pasted.some((event) => event.id === ev.id))
+    source.value = [...source.value, ...taken]
+    if (pasted.length > 0) {
+      toastMessage.value = 'Event' + (pasted.length === 1 ? '' : 's') + ' reverted'
+      isToastOpen.value = true
     }
-    if (activeCalendar.value === 'first') {
-      firstEvents.value = eventsToUpdate
-    } else {
-      secondEvents.value = eventsToUpdate
-    }
-    deletedEvents.value = []
-  } else if (action.value === 'cut') {
-    let revertEvs = cutCalendar.value === 'first' ? firstEvents.value : secondEvents.value
-    for (const event of moveEvents.value) {
-      revertEvs = [...revertEvs, event]
-    }
-    if (cutCalendar.value === 'first') {
-      firstEvents.value = revertEvs
-    } else {
-      secondEvents.value = revertEvs
-    }
-
-    let cutEvs = getActiveEvents()
-    for (const event of pastedEvents.value) {
-      cutEvs = cutEvs.filter((ev) => ev.id !== event.id)
-    }
-    if (activeCalendar.value === 'first') {
-      firstEvents.value = cutEvs
-    } else {
-      secondEvents.value = cutEvs
-    }
-
-    pastedEvents.value = []
+    lastChange = null
   }
 }
 
 function detectAction(key: string) {
   switch (key) {
     case 'delete': // Delete
-      deleteEvents()
+      removeEvents(getActiveSelectedEvents())
       break
     case 'c': // Copy
       copyEvents()
@@ -395,13 +293,9 @@ function handleCellRightClick(args: MbscCellClickEvent) {
 }
 
 function handleEventRightClick(args: MbscEventClickEvent) {
-  const activeEvents = activeCalendar.value === 'first' ? firstEvents.value : secondEvents.value
-  if (activeEvents.length <= 1) {
-    if (activeCalendar.value === 'first') {
-      firstEvents.value = [args.event]
-    } else {
-      secondEvents.value = [args.event]
-    }
+  const selected = activeCalendar.value === 'first' ? firstSelectedEvents : secondSelectedEvents
+  if (!selected.value.some((event) => event.id === args.event.id)) {
+    selected.value = [args.event]
   }
   args.domEvent.preventDefault()
   menuData.value = defaultMenuData
@@ -409,24 +303,13 @@ function handleEventRightClick(args: MbscEventClickEvent) {
   isMenuOpen.value = true
 }
 
-function handleEventDeleted(args: MbscEventDeletedEvent) {
-  const deleted = args.events!
+function handleEventCreated(args: MbscEventCreatedEvent) {
   const events = activeCalendar.value === 'first' ? firstEvents : secondEvents
-  const notDeleted = (ev: MbscCalendarEvent) => !deleted.some((event) => event.id === ev.id)
+  events.value = [...events.value, args.event]
+}
 
-  deletedEvents.value = deleted
-  events.value = events.value.filter(notDeleted)
-  action.value = 'delete'
-  snackbarButton.value = {
-    action: () => {
-      events.value = [...events.value.filter(notDeleted), ...deleted]
-      deletedEvents.value = []
-    },
-    text: 'Undo'
-  }
-  snackbarMessage.value = 'Event' + (deleted.length === 1 ? '' : 's') + ' deleted'
-  dummyElm.value.focus()
-  isSnackbarOpen.value = true
+function handleEventDeleted(args: MbscEventDeletedEvent) {
+  removeEvents(args.events!)
 }
 
 function handleFirstSelectedEventsChange(args: MbscSelectedEventsChangeEvent) {
@@ -481,6 +364,7 @@ function handleKeyDown(ev: any) {
             @page-loading="handlePageLoading"
             @cell-right-click="handleCellRightClick"
             @event-right-click="handleEventRightClick"
+            @event-created="handleEventCreated"
             @event-deleted="handleEventDeleted"
           />
         </div>
@@ -499,6 +383,7 @@ function handleKeyDown(ev: any) {
             @page-loading="handlePageLoading"
             @cell-right-click="handleCellRightClick"
             @event-right-click="handleEventRightClick"
+            @event-created="handleEventCreated"
             @event-deleted="handleEventDeleted"
           />
         </div>
@@ -507,6 +392,7 @@ function handleKeyDown(ev: any) {
           display="anchored"
           v-model="selectValue"
           :touchUi="false"
+          :focusTrap="false"
           :data="menuData"
           :anchor="menuAnchor"
           :buttons="[]"

@@ -87,18 +87,6 @@ const myEvents: MbscCalendarEvent[] = [
     end: dyndatetime('y,m,11,20'),
     title: 'Event 6',
     resource: 7
-  },
-  {
-    start: dyndatetime('y,m,25'),
-    end: dyndatetime('y,m,27'),
-    title: 'Event 9',
-    resource: 8
-  },
-  {
-    start: dyndatetime('y,m,20'),
-    end: dyndatetime('y,m,23'),
-    title: 'Event 10',
-    resource: 9
   }
 ]
 

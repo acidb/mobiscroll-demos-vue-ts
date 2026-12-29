@@ -389,7 +389,7 @@ const myQuarterView: MbscEventcalendarView = {
   timeline: {
     type: 'year',
     resolutionHorizontal: 'quarter',
-    size: 6
+    size: 1
   }
 }
 
@@ -668,7 +668,7 @@ function getEventOccurrence(args: any) {
           </div>
         </template>
         <template #hourFooter="day">
-          <div class="md-date-footer">{{ getOccupancy(day.events) }}</div>
+          <div class="md-date-footer">{{ getOccupancy(day.events) }}%</div>
         </template>
       </MbscEventcalendar>
     </div>
@@ -686,7 +686,7 @@ function getEventOccurrence(args: any) {
           </div>
         </template>
         <template #dayFooter="day">
-          <div class="md-date-footer">{{ getOccupancy(day.events) }}</div>
+          <div class="md-date-footer">{{ getOccupancy(day.events) }}%</div>
         </template>
       </MbscEventcalendar>
     </div>
@@ -703,7 +703,7 @@ function getEventOccurrence(args: any) {
           </div>
         </template>
         <template #weekFooter="day">
-          <div class="md-date-footer">{{ getOccupancy(day.events) }}</div>
+          <div class="md-date-footer">{{ getOccupancy(day.events) }}%</div>
         </template>
       </MbscEventcalendar>
     </div>
@@ -720,7 +720,7 @@ function getEventOccurrence(args: any) {
           </div>
         </template>
         <template #monthFooter="day">
-          <div class="md-date-footer">{{ getOccupancy(day.events) }}</div>
+          <div class="md-date-footer">{{ getOccupancy(day.events) }}%</div>
         </template>
       </MbscEventcalendar>
     </div>
@@ -738,7 +738,7 @@ function getEventOccurrence(args: any) {
           </div>
         </template>
         <template #quarterFooter="day">
-          <div class="md-date-footer">{{ getOccupancy(day.events) }}</div>
+          <div class="md-date-footer">{{ getOccupancy(day.events) }}%</div>
         </template>
       </MbscEventcalendar>
     </div>
@@ -755,7 +755,7 @@ function getEventOccurrence(args: any) {
           </div>
         </template>
         <template #yearFooter="day">
-          <div class="md-date-footer">{{ getOccupancy(day.events) }}</div>
+          <div class="md-date-footer">{{ getOccupancy(day.events) }}%</div>
         </template>
       </MbscEventcalendar>
     </div>

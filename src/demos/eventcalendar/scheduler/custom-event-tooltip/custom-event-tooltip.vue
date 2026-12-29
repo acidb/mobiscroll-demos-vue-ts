@@ -511,8 +511,8 @@ function openTooltip(args: MbscEventClickEvent) {
   isTooltipOpen.value = true
 }
 
-function handleEventClick() {
-  isTooltipOpen.value = true
+function handleEventClick(args: MbscEventClickEvent) {
+  openTooltip(args)
 }
 
 function handleEventDragStart() {

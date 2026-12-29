@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { MbscEventcalendar, setOptions /* localeImport */ } from '@mobiscroll/vue'
-import type { MbscCalendarEvent } from '@mobiscroll/vue'
+import type { MbscCalendarEvent, MbscEventcalendarView } from '@mobiscroll/vue'
 import { ref } from 'vue'
 import { dyndatetime } from '../../../../dyndatetime'
 
@@ -36,11 +36,16 @@ const myData = ref<MbscCalendarEvent[]>([
     color: '#339966'
   }
 ])
+
+const myView: MbscEventcalendarView = {
+  calendar: { labels: true }
+}
 </script>
 
 <template>
   <MbscEventcalendar
     :data="myData"
+    :view="myView"
     :clickToCreate="true"
     :selectMultipleEvents="true"
     :dragToCreate="true"

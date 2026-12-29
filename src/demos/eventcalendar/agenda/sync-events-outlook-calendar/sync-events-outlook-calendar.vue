@@ -42,8 +42,8 @@ const startDate = ref<Date>()
 const endDate = ref<Date>()
 const timer = ref<ReturnType<typeof setTimeout>>()
 
-function handleError(resp: { error?: string; result: { error: { message: string } } }) {
-  toastMessage.value = resp.error ? resp.error : resp.result.error.message
+function handleError(resp: { message: string }) {
+  toastMessage.value = resp.message
   isToastOpen.value = true
 }
 

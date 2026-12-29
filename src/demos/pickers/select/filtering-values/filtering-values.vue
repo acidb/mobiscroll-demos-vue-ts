@@ -66,8 +66,7 @@ onMounted(() => {
           <MbscSelect
             :data="names"
             :filter="true"
-            :buttons="undefined"
-            display="center"
+            display="anchored"
             label="Local data"
             labelStyle="stacked"
             inputStyle="box"

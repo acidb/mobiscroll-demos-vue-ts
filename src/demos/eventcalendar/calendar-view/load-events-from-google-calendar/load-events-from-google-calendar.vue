@@ -114,7 +114,7 @@ function handleViewChange() {
 
 <template>
   <MbscEventcalendar
-    :className="'md-google-calendar' + (isLoading ? ' md-loading-events' : '')"
+    :cssClass="'md-google-calendar' + (isLoading ? ' md-loading-events' : '')"
     :exclusiveEndDates="true"
     :view="myView"
     :data="myEvents"

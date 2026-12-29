@@ -17,7 +17,6 @@ import {
 } from '@mobiscroll/vue'
 import type {
   MbscCalendarEvent,
-  MbscDatepickerChangeEvent,
   MbscDateType,
   MbscEventcalendarView,
   MbscEventClickEvent,
@@ -862,7 +861,7 @@ const allExternalEvents: ExternalJob[] = [
 ]
 
 const now = new Date()
-const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+let today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
 
 allResources.forEach((group) => {
   group.children.forEach((resource) => {
@@ -928,8 +927,7 @@ const currentViewStart = ref<Date>(today)
 const currentViewEnd = ref<Date>(new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000))
 const currentRangeStart = ref<Date>(today)
 const currentRangeDays = ref<number>(7)
-const pendingRangeStart = ref<Date>(today)
-const pendingRangeDays = ref<number>(7)
+const currentRangePreset = ref<string>('7')
 
 const filteredResources = ref<CapacityGroup[]>([])
 const maintenanceInvalids = ref<MbscCalendarEvent[]>([])
@@ -955,7 +953,7 @@ const searchQuery = ref<string>('')
 const rangeLabel = ref<string>('')
 const rangeSelectValue = ref<string>('7')
 const rangeInputsDisabled = ref<boolean>(true)
-const calendarRangeValue = ref<[Date, Date] | null>(null)
+const calendarRangeValue = ref<(Date | null)[] | null>(null)
 const isFilterOpen = ref<boolean>(false)
 const isRangeOpen = ref<boolean>(false)
 const isToastOpen = ref<boolean>(false)
@@ -1245,15 +1243,39 @@ function applyDaysRange(days: number, startDate?: Date) {
   selectedDate.value = now >= target && now < currentViewEnd.value ? now : target
 }
 
+function getRangeEnd(start: Date, days: number) {
+  return new Date(start.getFullYear(), start.getMonth(), start.getDate() + days - 1)
+}
+
+function openRangePopup() {
+  // Go back to the applied range, a cancelled one is forgotten
+  calendarRangeValue.value = [
+    currentRangeStart.value,
+    getRangeEnd(currentRangeStart.value, currentRangeDays.value)
+  ]
+  rangeSelectValue.value = currentRangePreset.value
+  rangeInputsDisabled.value = currentRangePreset.value !== 'custom'
+  isRangeOpen.value = true
+}
+
 function applyPendingRange() {
-  currentRangeStart.value = pendingRangeStart.value
-  currentRangeDays.value = pendingRangeDays.value
-  applyDaysRange(currentRangeDays.value, currentRangeStart.value)
-  const start = currentRangeStart.value
-  const days = currentRangeDays.value
-  const end = new Date(start.getTime() + (days - 1) * 24 * 60 * 60 * 1000)
-  rangeLabel.value = formatDate('MMM D', start) + ' – ' + formatDate('MMM D, YYYY', end)
-  refreshJobList()
+  const dates = calendarRangeValue.value || []
+  const start = dates[0] || dates[1]
+  const end = dates[1] || dates[0]
+
+  // The board always shows a range, an empty one changes nothing
+  if (start && end) {
+    const rangeEnd = new Date(end.getFullYear(), end.getMonth(), end.getDate())
+
+    currentRangeStart.value = new Date(start.getFullYear(), start.getMonth(), start.getDate())
+    currentRangeDays.value =
+      Math.round((rangeEnd.getTime() - currentRangeStart.value.getTime()) / (24 * 60 * 60 * 1000)) +
+      1
+    currentRangePreset.value = rangeSelectValue.value
+    applyDaysRange(currentRangeDays.value, currentRangeStart.value)
+    rangeLabel.value = formatDate('MMM D', start) + ' – ' + formatDate('MMM D, YYYY', end)
+    refreshJobList()
+  }
   isRangeOpen.value = false
 }
 
@@ -1502,7 +1524,7 @@ const rangePopupResponsive = {
     ] as (string | MbscPopupButton)[]
   },
   custom: {
-    breakpoint: 575,
+    breakpoint: 576,
     buttons: [] as MbscPopupButton[],
     display: 'anchored' as const,
     touchUi: false,
@@ -1541,11 +1563,12 @@ function handleZoom(zoom: number) {
 function goLive() {
   const now = new Date()
   nowRef.value = now
-  currentRangeStart.value = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  currentRangeStart.value = today
   applyDaysRange(currentRangeDays.value, currentRangeStart.value)
   const start = currentRangeStart.value
   const days = currentRangeDays.value
-  const end = new Date(start.getTime() + (days - 1) * 24 * 60 * 60 * 1000)
+  const end = getRangeEnd(start, days)
   rangeLabel.value = formatDate('MMM D', start) + ' – ' + formatDate('MMM D, YYYY', end)
   refreshJobList()
 }
@@ -1579,26 +1602,14 @@ function onRangeSelectChange(args: MbscSelectChangeEvent) {
     rangeInputsDisabled.value = false
   } else {
     rangeInputsDisabled.value = true
-    pendingRangeDays.value = +val
-    pendingRangeStart.value = today
-    const end = new Date(today.getTime() + (+val - 1) * 24 * 60 * 60 * 1000)
+    const end = getRangeEnd(today, +val)
     calendarRangeValue.value = [today, end]
   }
 }
 
-function onCalendarRangeChange(args: MbscDatepickerChangeEvent) {
-  const dates = args.value as [Date | null, Date | null] | null
-  if (dates) {
-    rangeInputsDisabled.value = false
-    rangeSelectValue.value = 'custom'
-    if (dates[0] && dates[1]) {
-      const start = new Date(dates[0])
-      const end = new Date(dates[1])
-      pendingRangeStart.value = start
-      pendingRangeDays.value =
-        Math.round((end.getTime() - start.getTime()) / (24 * 60 * 60 * 1000)) + 1
-    }
-  }
+function onCalendarRangeChange() {
+  rangeInputsDisabled.value = false
+  rangeSelectValue.value = 'custom'
 }
 
 let refreshInterval: ReturnType<typeof setInterval>
@@ -1609,7 +1620,7 @@ onMounted(() => {
   maintenanceInvalids.value = mInvalids
   calendarInvalid.value = mInvalids
   filteredResources.value = computeFilteredResources(filters.value, '')
-  const end = new Date(today.getTime() + 6 * 24 * 60 * 60 * 1000)
+  const end = getRangeEnd(today, 7)
   calendarRangeValue.value = [today, end]
   rangeLabel.value = formatDate('MMM D', today) + ' – ' + formatDate('MMM D, YYYY', end)
   refreshJobList(undefined, [])
@@ -1629,7 +1640,7 @@ onUnmounted(() => {
   <MbscPage cssClass="mds-dispatch-page">
     <div class="mds-dispatch-outer mbsc-flex-col">
       <div class="mds-dispatch-custom-header mbsc-flex">
-        <MbscButton variant="flat" @click="isRangeOpen = true">
+        <MbscButton variant="flat" @click="openRangePopup()">
           <span class="mds-dispatch-range-label">{{ rangeLabel }}</span>
         </MbscButton>
         <div class="mds-dispatch-header-right mbsc-flex">

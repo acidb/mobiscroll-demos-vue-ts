@@ -78,6 +78,7 @@ onMounted(() => {
             <div class="mbsc-form-group-title">Jalali calendar</div>
             <MbscEventcalendar
               :data="myEvents"
+              :resources="myResources"
               :calendarSystem="jalaliCalendar"
               :locale="localeFa"
               :view="myView"
@@ -89,6 +90,7 @@ onMounted(() => {
             <div class="mbsc-form-group-title">Hijri calendar</div>
             <MbscEventcalendar
               :data="myEvents"
+              :resources="myResources"
               :calendarSystem="hijriCalendar"
               :locale="localeAr"
               :view="myView"

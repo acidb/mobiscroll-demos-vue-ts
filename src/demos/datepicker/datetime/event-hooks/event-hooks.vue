@@ -30,18 +30,6 @@ function handleOpen() {
   // Your custom event handler goes here
 }
 
-function handlePageChange() {
-  // Your custom event handler goes here
-}
-
-function handlePageLoaded() {
-  // Use it to inject custom markup & attach custom listeners
-}
-
-function handlePageLoading() {
-  // Use it to load data on demand
-}
-
 function handleTempChange() {
   // Logic for temporary value change
 }
@@ -49,7 +37,7 @@ function handleTempChange() {
 
 <template>
   <MbscDatepicker
-    :controls="['calendar']"
+    :controls="['date']"
     label="Date"
     labelStyle="stacked"
     inputStyle="box"
@@ -60,9 +48,6 @@ function handleTempChange() {
     @destroy="handleDestroy"
     @init="handleInit"
     @open="handleOpen"
-    @page-change="handlePageChange"
-    @page-loaded="handlePageLoaded"
-    @page-loading="handlePageLoading"
     @temp-change="handleTempChange"
   />
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { MbscDatepicker, MbscPage, setOptions /* localeImport */ } from '@mobiscroll/vue'
+import { ref } from 'vue'
 import { dyndatetime } from '../../../../dyndatetime'
 
 setOptions({
@@ -10,18 +11,18 @@ setOptions({
 const currentWeek = [dyndatetime('y,m,d'), dyndatetime('y,m,d+6')]
 const currentTime = [dyndatetime('y,m,d,h'), dyndatetime('y,m,d,h+2')]
 
-const rangeValue = currentWeek
-const separatorValue = currentWeek
-const monthValue = currentWeek
-const dayValue = currentWeek
-const atomValue = currentWeek
-const cookieValue = currentWeek
-const timeValue = currentTime
-const h12Value = currentTime
-const h24Value = currentTime
-const hmsValue = currentTime
-const dateTimeValue = currentTime
-const dayNameValue = currentTime
+const rangeValue = ref(currentWeek)
+const separatorValue = ref(currentWeek)
+const monthValue = ref(currentWeek)
+const dayValue = ref(currentWeek)
+const atomValue = ref(currentWeek)
+const cookieValue = ref(currentWeek)
+const timeValue = ref(currentTime)
+const h12Value = ref(currentTime)
+const h24Value = ref(currentTime)
+const hmsValue = ref(currentTime)
+const dateTimeValue = ref(currentTime)
+const dayNameValue = ref(currentTime)
 </script>
 
 <template>

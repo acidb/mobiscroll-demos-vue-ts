@@ -189,10 +189,10 @@ function handleToastClose() {
           @close="handlePopupClose"
         >
           <div class="mbsc-form-group">
-            <MbscInput label="Task" :defaultValue="title" readOnly></MbscInput>
+            <MbscInput label="Task" v-model="title" readOnly></MbscInput>
             <MbscTextarea
               label="Details"
-              :defaultValue="details"
+              v-model="details"
               placeholder="Add description..."
             ></MbscTextarea>
             <MbscSelect

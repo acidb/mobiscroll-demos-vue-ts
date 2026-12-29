@@ -48,7 +48,6 @@ function handlePosition() {
     <MbscPopup
       display="anchored"
       :anchor="myAnchor"
-      :showOverlay="false"
       :isOpen="isPopupOpen"
       :buttons="['ok', 'cancel']"
       @close="handleClose"

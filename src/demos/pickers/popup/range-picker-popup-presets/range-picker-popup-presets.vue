@@ -39,6 +39,9 @@ const selectedDate = ref<any>([startDate, endDate])
 const disableInput = ref<boolean>(false)
 const isPopupOpen = ref<boolean>(false)
 
+let appliedPreset = 'custom'
+let appliedRange: any = [startDate, endDate]
+
 const respPopup: MbscResponsiveOptions<MbscPopupOptions> = {
   xsmall: {
     display: 'bottom',
@@ -46,18 +49,13 @@ const respPopup: MbscResponsiveOptions<MbscPopupOptions> = {
     buttons: [
       {
         text: 'Apply',
-        handler: () => {
-          const date = selectedDate.value
-
-          changeInputValue(date[0], date[1] || date[0])
-          isPopupOpen.value = false
-        }
+        handler: applyClick
       },
       'cancel'
     ]
   },
   custom: {
-    breakpoint: 559,
+    breakpoint: 576,
     buttons: [],
     display: 'anchored',
     anchorAlign: 'start',
@@ -151,22 +149,32 @@ function handleCalendarChange() {
 }
 
 function handleInputClick() {
+  // Go back to the applied range, a cancelled one is forgotten
+  selected.value = appliedPreset
+  selectedDate.value = appliedRange
+  disableInput.value = appliedPreset !== 'custom'
   popupAnchor.value = inputRef.value.instance.nativeElement
   isPopupOpen.value = true
 }
 
-function changeInputValue(start: string, end: string) {
+function changeInputValue(start: Date | string, end: Date | string) {
   const locale = options.locale || {}
   const dateFormat = locale.dateFormat || 'MM/DD/YYYY'
 
-  dateInput.value =
-    formatDate(dateFormat, new Date(start)) + ' - ' + formatDate(dateFormat, new Date(end))
+  // An empty range means no filter
+  dateInput.value = start
+    ? formatDate(dateFormat, new Date(start)) + ' - ' + formatDate(dateFormat, new Date(end))
+    : ''
 }
 
 function applyClick() {
-  const date = selectedDate.value
+  const date = selectedDate.value || []
+  const start = date[0] || date[1]
+  const end = date[1] || date[0]
 
-  changeInputValue(date[0], date[1] || date[0])
+  changeInputValue(start, end)
+  appliedPreset = selected.value
+  appliedRange = start ? [start, end] : null
   isPopupOpen.value = false
 }
 
@@ -191,6 +199,7 @@ onMounted(() => {
         v-model="dateInput"
         inputStyle="box"
         labelStyle="stacked"
+        readOnly
         @click="handleInputClick"
       />
     </div>
@@ -240,7 +249,6 @@ onMounted(() => {
               select="range"
               display="inline"
               pages="auto"
-              returnFormat="iso8601"
               :startInput="startInput"
               :endInput="endInput"
               :controls="['calendar']"
@@ -282,10 +290,11 @@ onMounted(() => {
   margin-bottom: 0;
 }
 
+.mbsc-popup-bottom .demo-date-filtering-desktop-buttons {
+  display: none;
+}
+
 @media (max-width: 575px) {
-  .demo-date-filtering-desktop-buttons {
-    display: none;
-  }
   .demo-date-filtering-popup .mbsc-textfield-wrapper-box {
     margin-left: 0;
   }

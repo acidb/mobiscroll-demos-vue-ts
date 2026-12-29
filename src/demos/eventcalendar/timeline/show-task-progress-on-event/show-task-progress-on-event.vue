@@ -202,11 +202,13 @@ function createAddPopup(event: MbscCalendarEvent, target?: HTMLElement) {
       text: 'Add',
       keyCode: 'enter',
       handler: () => {
+        const dates = popupEventDates.value || []
         const newEvent: MbscCalendarEvent = {
           id: event.id,
           title: popupEventTitle.value,
-          start: popupEventDates.value[0],
-          end: popupEventDates.value[1],
+          // If a date is missing, use the other one, or the event's own dates
+          start: dates[0] || dates[1] || event.start,
+          end: dates[1] || dates[0] || event.end,
           resource: popupEventResource.value,
           progress: popupEventProgress.value
         }
@@ -231,10 +233,12 @@ function createEditPopup(event: MbscCalendarEvent, target?: HTMLElement) {
       text: 'Save',
       keyCode: 'enter',
       handler: () => {
+        const dates = popupEventDates.value || []
         const updatedEvent = { ...event }
         updatedEvent.title = popupEventTitle.value
-        updatedEvent.start = popupEventDates.value[0]
-        updatedEvent.end = popupEventDates.value[1]
+        // If a date is missing, use the other one, or the event's own dates
+        updatedEvent.start = dates[0] || dates[1] || event.start
+        updatedEvent.end = dates[1] || dates[0] || event.end
         updatedEvent.resource = popupEventResource.value
         updatedEvent.progress = popupEventProgress.value
         // Update the event in the list

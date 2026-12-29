@@ -40,6 +40,7 @@ function openAnchored() {
       display="anchored"
       :anchor="myAnchor"
       :isOpen="isAnchoredOpen"
+      :buttons="['cancel', 'ok']"
       @close="isAnchoredOpen = false"
     >
       <div class="mbsc-align-center mbsc-padding">
@@ -49,7 +50,12 @@ function openAnchored() {
       </div>
     </MbscPopup>
 
-    <MbscPopup display="top" :isOpen="isTopOpen" @close="isTopOpen = false">
+    <MbscPopup
+      display="top"
+      :isOpen="isTopOpen"
+      :buttons="['cancel', 'ok']"
+      @close="isTopOpen = false"
+    >
       <div class="mbsc-align-center mbsc-padding">
         <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" />
         <h4>Welcome to our website!</h4>
@@ -57,7 +63,12 @@ function openAnchored() {
       </div>
     </MbscPopup>
 
-    <MbscPopup display="center" :isOpen="isCenterOpen" @close="isCenterOpen = false">
+    <MbscPopup
+      display="center"
+      :isOpen="isCenterOpen"
+      :buttons="['cancel', 'ok']"
+      @close="isCenterOpen = false"
+    >
       <div class="mbsc-align-center mbsc-padding">
         <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" />
         <h4>Welcome to our website!</h4>
@@ -65,7 +76,12 @@ function openAnchored() {
       </div>
     </MbscPopup>
 
-    <MbscPopup display="bottom" :isOpen="isBottomOpen" @close="isBottomOpen = false">
+    <MbscPopup
+      display="bottom"
+      :isOpen="isBottomOpen"
+      :buttons="['cancel', 'ok']"
+      @close="isBottomOpen = false"
+    >
       <div class="mbsc-align-center mbsc-padding">
         <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" />
         <h4>Welcome to our website!</h4>
@@ -73,7 +89,12 @@ function openAnchored() {
       </div>
     </MbscPopup>
 
-    <MbscPopup display="left" :isOpen="isLeftOpen" @close="isLeftOpen = false">
+    <MbscPopup
+      display="left"
+      :isOpen="isLeftOpen"
+      :buttons="['cancel', 'ok']"
+      @close="isLeftOpen = false"
+    >
       <div class="mbsc-align-center mbsc-padding">
         <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" />
         <h4>Welcome to our website!</h4>
@@ -81,7 +102,12 @@ function openAnchored() {
       </div>
     </MbscPopup>
 
-    <MbscPopup display="right" :isOpen="isRightOpen" @close="isRightOpen = false">
+    <MbscPopup
+      display="right"
+      :isOpen="isRightOpen"
+      :buttons="['cancel', 'ok']"
+      @close="isRightOpen = false"
+    >
       <div class="mbsc-align-center mbsc-padding">
         <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" />
         <h4>Welcome to our website!</h4>

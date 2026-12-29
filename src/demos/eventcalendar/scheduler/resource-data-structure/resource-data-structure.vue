@@ -63,7 +63,7 @@ const myData = ref<MbscCalendarEvent[]>([
   }
 ])
 const myView: MbscEventcalendarView = {
-  scheduler: { type: 'month' }
+  scheduler: { type: 'day' }
 }
 </script>
 

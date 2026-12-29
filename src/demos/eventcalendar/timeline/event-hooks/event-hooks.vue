@@ -23,7 +23,6 @@ import type {
   MbscPageChangeEvent,
   MbscPageLoadedEvent,
   MbscPageLoadingEvent,
-  MbscResource,
   MbscResourceClickEvent,
   MbscResourceCreatedEvent,
   MbscResourceCreateEvent,
@@ -74,8 +73,7 @@ const dragData2: MbscCalendarEvent = {
   color: '#ddfcf7'
 }
 
-const dragData3: MbscResource = {
-  id: 'test-res',
+const dragData3 = {
   name: 'External resource',
   color: '#d19494'
 }
@@ -284,6 +282,7 @@ onMounted(() => {
     :dragToMove="true"
     :dragToResize="true"
     :externalDrop="true"
+    :externalResourceDrop="true"
     :resources="myResources"
     @cell-click="handleCellClick"
     @cell-double-click="handleCellDoubleClick"

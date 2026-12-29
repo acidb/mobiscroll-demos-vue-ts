@@ -70,8 +70,8 @@ function setToday() {
     <div class="mbsc-form-group">
       <div class="mbsc-form-group-title">Setting a custom value</div>
       <div class="mbsc-button-group-block">
-        <MbscButton @click="setValue">02-01-2020</MbscButton>
-        <MbscButton @click="setToday">Today</MbscButton>
+        <MbscButton @click="setValue">Set 02-01-2020</MbscButton>
+        <MbscButton @click="setToday">Set today</MbscButton>
       </div>
       <MbscDatepicker :controls="['date']" v-model="myCustom" display="inline" />
     </div>

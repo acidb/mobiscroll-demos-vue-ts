@@ -9,6 +9,7 @@ import type {
   MbscCalendarEvent,
   MbscCalendarEventData,
   MbscEventcalendarView,
+  MbscEventCreatedEvent,
   MbscEventDeletedEvent,
   MbscResource
 } from '@mobiscroll/vue'
@@ -76,6 +77,10 @@ function handleDefaultEvent() {
   }
 }
 
+function handleEventCreated(args: MbscEventCreatedEvent) {
+  myEvents.value = [...myEvents.value, args.event]
+}
+
 function handleEventDeleted(args: MbscEventDeletedEvent) {
   myEvents.value = myEvents.value.filter((event) => event.id !== args.event.id)
 }
@@ -127,6 +132,7 @@ onMounted(() => {
     :dragToMove="true"
     :dragToResize="true"
     :extendDefaultEvent="handleDefaultEvent"
+    @event-created="handleEventCreated"
     @event-deleted="handleEventDeleted"
   >
     <template #resource="resource">

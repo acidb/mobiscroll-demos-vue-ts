@@ -57,7 +57,7 @@ function myDefaultEvent() {
 }
 
 function onError(resp: any) {
-  toastMessage.value = resp.error ? resp.error : resp.result.error.message
+  toastMessage.value = resp.message
   isToastOpen.value = true
 }
 
@@ -262,7 +262,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <MbscPage :className="'md-sync-events-outlook-cont' + (isLoading ? ' md-loading-events' : '')">
+  <MbscPage :cssClass="'md-sync-events-outlook-cont' + (isLoading ? ' md-loading-events' : '')">
     <div :class="{ 'md-sync-events-outlook-menu': true, 'mbsc-hidden': isHidden }">
       <template v-if="!isLoggedIn">
         <div class="mbsc-form-group-inset mbsc-align-center" :aria-hidden="isLoggedIn">
