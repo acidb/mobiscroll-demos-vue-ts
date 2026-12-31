@@ -20,12 +20,14 @@ setOptions({
 const myEvents = ref<MbscCalendarEvent[]>([])
 const toastMessage = ref<string>('')
 const isToastOpen = ref<boolean>(false)
+let lastRequest = 0
 
 const myView: MbscEventcalendarView = {
   scheduler: { type: 'day' }
 }
 
 function handlePageLoading(args: MbscPageLoadingEvent) {
+  const request = ++lastRequest
   const year = args.month!.getFullYear()
   const month = args.month!.getMonth()
   const day = args.month!.getDate()
@@ -38,6 +40,11 @@ function handlePageLoading(args: MbscPageLoadingEvent) {
       '&day=' +
       day,
     (data: MbscCalendarEvent[]) => {
+      // Skip outdated answers: only the last request counts
+      if (request !== lastRequest) {
+        return
+      }
+
       myEvents.value = data
       toastMessage.value = 'New events loaded'
       isToastOpen.value = true

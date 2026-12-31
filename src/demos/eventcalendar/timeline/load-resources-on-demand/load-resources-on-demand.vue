@@ -113,17 +113,17 @@ const myResources = ref<MbscResource[]>([
       {
         id: 51,
         color: '#af0000',
-        name: 'Resource 12'
+        name: 'Resource 14'
       },
       {
         id: 52,
         color: '#446f1c',
-        name: 'Resource 13'
+        name: 'Resource 15'
       },
       {
         id: 53,
         color: '#1dab2f',
-        name: 'Resource 14'
+        name: 'Resource 16'
       }
     ]
   },
@@ -162,6 +162,11 @@ function loadChildResources(args: any) {
     getJson(
       'https://node.mobiscroll.com/trial/load-resources/?res=' + args.resource,
       (data: any) => {
+        // The group was opened again while it was loading
+        if (resource.loaded) {
+          return
+        }
+
         const newEvents = [...myEvents.value, ...data.events]
 
         resource.children = data.resources

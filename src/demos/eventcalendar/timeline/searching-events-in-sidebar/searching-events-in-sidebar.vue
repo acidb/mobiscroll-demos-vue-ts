@@ -28,6 +28,8 @@ const displayResults = ref(false)
 
 const calInst = ref<typeof MbscEventcalendar>()
 const timer = ref<ReturnType<typeof setTimeout>>()
+let lastRequest = 0
+let lastSearch = 0
 
 const calView: MbscEventcalendarView = { timeline: { type: 'month', eventDisplay: 'fill' } }
 const listView: MbscEventcalendarView = { agenda: { type: 'year', size: 5 } }
@@ -44,6 +46,7 @@ const myResources: MbscResource[] = [
 function handleInputChange(ev: Event) {
   const input = ev.target as HTMLInputElement
   const searchText = input.value
+  const search = ++lastSearch
 
   clearTimeout(timer.value)
   timer.value = setTimeout(() => {
@@ -51,6 +54,11 @@ function handleInputChange(ev: Event) {
       getJson(
         'https://node.mobiscroll.com/trial/searchevents-timeline/?text=' + searchText,
         (data: MbscCalendarEvent[]) => {
+          // Skip outdated results: only the last search counts
+          if (search !== lastSearch) {
+            return
+          }
+
           listEvents.value = data
           displayResults.value = true
         }
@@ -62,6 +70,7 @@ function handleInputChange(ev: Event) {
 }
 
 function handlePageLoading(args: MbscPageLoadingEvent) {
+  const request = ++lastRequest
   const start = formatDate('YYYY-MM-DD', args.viewStart)
   const end = formatDate('YYYY-MM-DD', args.viewEnd)
 
@@ -69,6 +78,11 @@ function handlePageLoading(args: MbscPageLoadingEvent) {
     getJson(
       'https://node.mobiscroll.com/trial/searchevents-timeline/?start=' + start + '&end=' + end,
       (data: MbscCalendarEvent[]) => {
+        // Skip outdated answers: only the last request counts
+        if (request !== lastRequest) {
+          return
+        }
+
         calEvents.value = data
       }
     )

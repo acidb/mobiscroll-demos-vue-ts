@@ -16,16 +16,24 @@ import type {
   MbscEventClickEvent,
   MbscEventCreatedEvent,
   MbscEventDeletedEvent,
+  MbscEventUpdatedEvent,
   MbscPageLoadingEvent,
   MbscSelectedEventsChangeEvent
 } from '@mobiscroll/vue'
-import { ref } from 'vue'
+import { type Ref, ref } from 'vue'
 import { dyndatetime } from '../../../../dyndatetime'
 
 setOptions({
   // locale,
   // theme
 })
+
+interface EventChange {
+  source: Ref<MbscCalendarEvent[]>
+  removed: MbscCalendarEvent[]
+  target: Ref<MbscCalendarEvent[]>
+  added: MbscCalendarEvent[]
+}
 
 const today: Date = new Date()
 
@@ -119,7 +127,12 @@ const isMenuOpen = ref<boolean>(false)
 const selectedEvents = ref<MbscCalendarEvent[]>([])
 const action = ref<string>('')
 const snackbarMessage = ref<string>('')
-const snackbarButton = { action: undoEvents, text: 'Undo' }
+const snackbarButton = {
+  action: () => {
+    undoChange(snackbarChange)
+  },
+  text: 'Undo'
+}
 const isSnackbarOpen = ref<boolean>(false)
 const toastMessage = ref<any>(null)
 const isToastOpen = ref<boolean>(false)
@@ -127,12 +140,8 @@ const dummyElm = ref<any>(null)
 const menuElm = ref<any>(null)
 const firstSelectedEvents = ref<MbscCalendarEvent[]>([])
 const secondSelectedEvents = ref<MbscCalendarEvent[]>([])
-let lastChange: {
-  source: typeof firstEvents
-  taken: MbscCalendarEvent[]
-  target: typeof firstEvents
-  pasted: MbscCalendarEvent[]
-} | null = null
+let changes: EventChange[] = []
+let snackbarChange: EventChange
 
 function monthDiff(d1: Date, d2: Date) {
   return d2.getMonth() - d1.getMonth() + 12 * (d2.getFullYear() - d1.getFullYear())
@@ -152,8 +161,13 @@ function pasteEvents() {
       const startDate = new Date(event.start as string)
       const endDate = new Date(event.end as string)
       const diff = Math.abs(endDate.getTime() - startDate.getTime())
+      const day = startDate.getDate()
 
       startDate.setMonth(startDate.getMonth() - monthDiff(toDate.value, originDate.value))
+      // Use the last day of the month, if it has no such day
+      if (startDate.getDate() !== day) {
+        startDate.setDate(0)
+      }
 
       newEvent.start = startDate
       newEvent.end = new Date(startDate.getTime() + diff)
@@ -163,20 +177,19 @@ function pasteEvents() {
       return newEvent
     })
     const message = 'Event' + (pasted.length === 1 ? '' : 's') + ' pasted'
+    const change = { source, removed: isCut ? events : [], target, added: pasted }
 
     target.value = [...target.value, ...pasted]
-    lastChange = { source, taken: isCut ? events : [], target, pasted }
+    addChange(change)
 
     if (isCut) {
       source.value = source.value.filter((ev) => !isSelected(ev))
       selectedEvents.value = []
-      snackbarMessage.value = message
-      isSnackbarOpen.value = true
+      offerUndo(message, change)
     } else {
       toastMessage.value = message
       isToastOpen.value = true
     }
-    dummyElm.value.focus()
   }
 }
 
@@ -191,13 +204,12 @@ function getActiveSelectedEvents() {
 function removeEvents(deleted: MbscCalendarEvent[]) {
   const events = activeCalendar.value === 'first' ? firstEvents : secondEvents
   const isDeleted = (ev: MbscCalendarEvent) => deleted.some((event) => event.id === ev.id)
-  const taken = events.value.filter(isDeleted)
-  if (taken.length > 0) {
+  const removed = events.value.filter(isDeleted)
+  if (removed.length > 0) {
+    const change = { source: events, removed, target: events, added: [] }
     events.value = events.value.filter((ev) => !isDeleted(ev))
-    lastChange = { source: events, taken, target: events, pasted: [] }
-    snackbarMessage.value = 'Event' + (taken.length === 1 ? '' : 's') + ' deleted'
-    isSnackbarOpen.value = true
-    dummyElm.value.focus()
+    addChange(change)
+    offerUndo('Event' + (removed.length === 1 ? '' : 's') + ' deleted', change)
   }
 }
 
@@ -214,7 +226,8 @@ function copyEvents() {
   const events = getActiveSelectedEvents()
   if (events.length > 0) {
     action.value = 'copy'
-    selectedEvents.value = events
+    // Keep copies, a later move changes the events themselves
+    selectedEvents.value = events.map((event) => ({ ...event }))
     activateAction('copy')
   }
 }
@@ -223,25 +236,45 @@ function cutEvents() {
   const events = getActiveSelectedEvents()
   if (events.length > 0) {
     action.value = 'cut'
-    lastChange = null
     selectedEvents.value = events
     cutCalendar.value = activeCalendar.value
     activateAction('cut')
   }
 }
 
-// Undo the last delete or paste
-function undoEvents() {
-  if (lastChange) {
-    const { source, taken, target, pasted } = lastChange
-    target.value = target.value.filter((ev) => !pasted.some((event) => event.id === ev.id))
-    source.value = [...source.value, ...taken]
-    if (pasted.length > 0) {
-      toastMessage.value = 'Event' + (pasted.length === 1 ? '' : 's') + ' reverted'
-      isToastOpen.value = true
-    }
-    lastChange = null
+// Remember a change for Undo, and keep the focus in the demo for the next shortcut
+function addChange(change: EventChange) {
+  changes.push(change)
+  dummyElm.value.focus({ preventScroll: true })
+}
+
+// Undo the last change, or the one that the snackbar is about
+function undoChange(change: EventChange) {
+  const index = changes.indexOf(change)
+  dummyElm.value.focus({ preventScroll: true })
+  if (index !== -1) {
+    const { source, removed, target, added } = change
+    const isOther = (ev: MbscCalendarEvent) => !added.some((event) => event.id === ev.id)
+    target.value = target.value.filter(isOther)
+    source.value = [...source.value, ...removed]
+    // The added events are gone, forget what happened to them since
+    const later = changes.slice(index + 1).filter((ch) => {
+      ch.removed = ch.removed.filter(isOther)
+      ch.added = ch.added.filter(isOther)
+      return ch.removed.length + ch.added.length > 0
+    })
+    changes = [...changes.slice(0, index), ...later]
+    firstSelectedEvents.value = []
+    secondSelectedEvents.value = []
+    toastMessage.value = 'Event' + ((added.length || removed.length) === 1 ? '' : 's') + ' reverted'
+    isToastOpen.value = true
   }
+}
+
+function offerUndo(message: string, change: EventChange) {
+  snackbarMessage.value = message
+  snackbarChange = change
+  isSnackbarOpen.value = true
 }
 
 function detectAction(key: string) {
@@ -256,7 +289,7 @@ function detectAction(key: string) {
       cutEvents()
       break
     case 'z': // Undo
-      undoEvents()
+      undoChange(changes[changes.length - 1])
       break
     case 'v': // Paste
       pasteEvents()
@@ -303,9 +336,25 @@ function handleEventRightClick(args: MbscEventClickEvent) {
   isMenuOpen.value = true
 }
 
+// Keep the focus in the demo, also after a drop that changes nothing
+function handleEventDragEnd() {
+  dummyElm.value.focus({ preventScroll: true })
+}
+
 function handleEventCreated(args: MbscEventCreatedEvent) {
   const events = activeCalendar.value === 'first' ? firstEvents : secondEvents
   events.value = [...events.value, args.event]
+  addChange({ source: events, removed: [], target: events, added: [args.event] })
+}
+
+function handleEventUpdated(args: MbscEventUpdatedEvent) {
+  const events = activeCalendar.value === 'first' ? firstEvents : secondEvents
+  addChange({
+    source: events,
+    removed: args.eventItems.map((item) => item.oldEvent),
+    target: events,
+    added: args.eventItems.map((item) => item.event)
+  })
 }
 
 function handleEventDeleted(args: MbscEventDeletedEvent) {
@@ -330,7 +379,7 @@ function handleSelectClose() {
 }
 
 function handleKeyDown(ev: any) {
-  if (ev.ctrlKey || ev.metaKey) {
+  if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey) {
     detectAction(ev.key)
   }
   if (ev.key === 'Delete') {
@@ -364,7 +413,9 @@ function handleKeyDown(ev: any) {
             @page-loading="handlePageLoading"
             @cell-right-click="handleCellRightClick"
             @event-right-click="handleEventRightClick"
+            @event-drag-end="handleEventDragEnd"
             @event-created="handleEventCreated"
+            @event-updated="handleEventUpdated"
             @event-deleted="handleEventDeleted"
           />
         </div>
@@ -383,7 +434,9 @@ function handleKeyDown(ev: any) {
             @page-loading="handlePageLoading"
             @cell-right-click="handleCellRightClick"
             @event-right-click="handleEventRightClick"
+            @event-drag-end="handleEventDragEnd"
             @event-created="handleEventCreated"
+            @event-updated="handleEventUpdated"
             @event-deleted="handleEventDeleted"
           />
         </div>
