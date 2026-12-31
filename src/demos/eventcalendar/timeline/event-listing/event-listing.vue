@@ -182,7 +182,7 @@ function handleViewChange() {
   >
     <template #header>
       <MbscCalendarNav className="md-event-listing-nav" />
-      <div className="md-event-listing-picker">
+      <div class="md-event-listing-picker">
         <MbscSegmentedGroup v-model="calendarView" @change="handleViewChange">
           <MbscSegmented value="workweek"> Work week </MbscSegmented>
           <MbscSegmented value="week"> Week </MbscSegmented>

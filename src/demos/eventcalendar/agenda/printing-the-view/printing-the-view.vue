@@ -32,11 +32,11 @@ onMounted(() => {
 
 <template>
   <MbscPage className="mds-full-height">
-    <div className="mds-full-height mbsc-flex-col">
-      <div className="mbsc-flex-none">
+    <div class="mds-full-height mbsc-flex-col">
+      <div class="mbsc-flex-none">
         <MbscButton @click="printView()" startIcon="print"> Print agenda </MbscButton>
       </div>
-      <div className="mds-overflow-hidden mbsc-flex-1-1">
+      <div class="mds-overflow-hidden mbsc-flex-1-1">
         <MbscEventcalendar ref="inst" :data="myEvents" :modules="[print]" :view="myView" />
       </div>
     </div>

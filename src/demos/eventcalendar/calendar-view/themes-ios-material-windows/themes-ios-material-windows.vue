@@ -47,7 +47,7 @@ onMounted(() => {
           </div>
         </div>
       </div>
-      <div className="mds-overflow-hidden mbsc-flex-1-1">
+      <div class="mds-overflow-hidden mbsc-flex-1-1">
         <MbscEventcalendar
           :data="myEvents"
           :theme="myTheme"

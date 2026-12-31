@@ -150,7 +150,6 @@ function handleEventUpdate(args: MbscEventUpdateEvent) {
         outlookCalendarSync
           .updateEvent(calendarId, event)
           .then(() => {
-            myEvents.value = myEvents.value.filter((item) => item.id !== event.id)
             toastMessage.value =
               'Event updated on "' + calendarData.value[calendarId].name + '" calendar'
             isToastOpen.value = true
@@ -243,6 +242,7 @@ onMounted(() => {
 
   const onSignedOut = () => {
     isLoggedIn.value = false
+    isEditable.value = false
     myCalendars.value = []
     calendarIds.value = []
     calendarData.value = {}
@@ -317,7 +317,7 @@ onMounted(() => {
         @page-loading="handlePageLoading"
         @event-create="handleEventCreate"
         @event-update="handleEventUpdate"
-        @event-deleted="handleEventDelete"
+        @event-delete="handleEventDelete"
       >
         <template #header>
           <MbscCalendarNav />
@@ -356,6 +356,7 @@ onMounted(() => {
 
 <style>
 .md-sync-events-outlook-cont.mbsc-page {
+  position: relative;
   display: flex;
   height: 600px;
 }

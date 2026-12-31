@@ -197,8 +197,8 @@ onMounted(() => {
             } 10px,${getCategory(data.original.category).color} 20px)`
           }"
         ></div>
-        <span className="md-buffer-text">Travel time </span
-        ><span className="md-buffer-time">{{ data.original.bufferBefore }} minutes </span>
+        <span class="md-buffer-text">Travel time </span
+        ><span class="md-buffer-time">{{ data.original.bufferBefore }} minutes </span>
       </div>
     </template>
   </MbscEventcalendar>

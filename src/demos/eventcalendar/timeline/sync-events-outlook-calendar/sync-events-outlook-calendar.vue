@@ -221,8 +221,6 @@ function handleEventDelete(args: MbscEventDeleteEvent) {
             isToastOpen.value = true
           })
           .catch(onError)
-      } else {
-        myEvents.value = [...myEvents.value]
       }
     }
     isConfirmOpen.value = true
@@ -259,13 +257,13 @@ onMounted(() => {
         const calData: any = {}
         const readonlyCals = []
 
-        calendars.sort((c: any) => (c.primary ? -1 : 1))
+        calendars.sort((c: any) => (c.isDefaultCalendar ? -1 : 1))
 
         for (const c of calendars) {
           newCalendarIds.push(c.id)
           newResources.push({ id: c.id, name: c.name, color: c.hexColor })
           calData[c.id] = { name: c.name, color: c.hexColor, checked: true }
-          if (!(c.accessRole === 'writer' || c.accessRole === 'owner')) {
+          if (!c.canEdit) {
             readonlyCals.push(c.id)
           }
         }
@@ -303,6 +301,7 @@ onMounted(() => {
 
   const onSignedOut = () => {
     isLoggedIn.value = false
+    isEditable.value = false
     myCalendars.value = []
     calendarIds.value = []
     calendarData.value = {}
@@ -335,11 +334,12 @@ onMounted(() => {
       :dragToCreate="isEditable"
       :dragToMove="isEditable"
       :dragToResize="isEditable"
+      :dragBetweenResources="false"
       :selectedDate="mySelectedDate"
       @page-loading="handlePageLoading"
       @event-create="handleEventCreate"
       @event-update="handleEventUpdate"
-      @event-deleted="handleEventDelete"
+      @event-delete="handleEventDelete"
       @selected-date-change="handleSelectedDateChange"
     >
       <template #header>

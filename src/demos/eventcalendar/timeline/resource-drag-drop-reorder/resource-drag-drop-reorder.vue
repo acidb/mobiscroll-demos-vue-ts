@@ -513,7 +513,7 @@ function handleToastClose() {
   >
     <template #header>
       <MbscCalendarNav></MbscCalendarNav>
-      <div className="mds-reorder-header-filter mbsc-flex mbsc-flex-1-1">
+      <div class="mds-reorder-header-filter mbsc-flex mbsc-flex-1-1">
         <MbscButton
           @click="enableReorder()"
           variant="flat"

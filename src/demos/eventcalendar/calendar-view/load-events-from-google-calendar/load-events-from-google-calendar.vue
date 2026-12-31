@@ -37,7 +37,10 @@ const myView = ref<MbscEventcalendarView>({
 })
 
 function onError(resp: any) {
-  toastMessage.value = resp.error ? resp.error : resp.result.error.message
+  toastMessage.value =
+    typeof resp === 'string'
+      ? resp
+      : resp?.error || resp?.result?.error?.message || 'An error occurred'
   isToastOpen.value = true
 }
 

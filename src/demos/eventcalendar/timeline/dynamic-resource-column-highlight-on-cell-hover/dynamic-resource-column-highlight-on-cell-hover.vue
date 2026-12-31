@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { formatDate, MbscEventcalendar, MbscPopup, setOptions } from '@mobiscroll/vue'
+import {
+  formatDate,
+  MbscEventcalendar,
+  MbscPopup,
+  setOptions /* localeImport */
+} from '@mobiscroll/vue'
 import type {
   MbscCalendarEvent,
   MbscCellHoverEvent,

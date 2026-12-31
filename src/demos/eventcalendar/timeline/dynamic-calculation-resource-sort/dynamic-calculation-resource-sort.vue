@@ -510,7 +510,7 @@ watch(snackbarKey, (newVal) => {
       <MbscCalendarPrev />
       <MbscCalendarNext />
       <MbscCalendarNav />
-      <div className="mbsc-flex mbsc-flex-1-1 mbsc-justify-content-end">
+      <div class="mbsc-flex mbsc-flex-1-1 mbsc-justify-content-end">
         <MbscButton ref="buttonRef" startIcon="bars" variant="flat" @click="handlePopupOpen">
           Sort Trucks
         </MbscButton>

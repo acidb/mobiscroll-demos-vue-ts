@@ -50,11 +50,11 @@ function addEvent() {
 
 <template>
   <MbscPage cssClass="mds-full-height">
-    <div className="mds-full-height mbsc-flex-col">
+    <div class="mds-full-height mbsc-flex-col">
       <div class="mbsc-flex-none">
         <MbscButton startIcon="plus" @click="addEvent">Add event to calendar</MbscButton>
       </div>
-      <div className="mds-overflow-hidden mbsc-flex-1-1">
+      <div class="mds-overflow-hidden mbsc-flex-1-1">
         <MbscEventcalendar ref="calInst" :data="myEvents" :view="myView" />
       </div>
     </div>

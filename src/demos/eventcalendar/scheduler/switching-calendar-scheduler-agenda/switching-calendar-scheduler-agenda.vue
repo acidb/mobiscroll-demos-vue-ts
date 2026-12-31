@@ -77,7 +77,7 @@ onMounted(() => {
   >
     <template #header>
       <MbscCalendarNav className="cal-header-nav" />
-      <div className="cal-header-picker">
+      <div class="cal-header-picker">
         <MbscSegmentedGroup v-model="view" @change="changeView">
           <MbscSegmented value="year"> Year </MbscSegmented>
           <MbscSegmented value="month"> Month </MbscSegmented>

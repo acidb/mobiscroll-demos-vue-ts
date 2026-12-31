@@ -294,9 +294,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div className="mbsc-grid mbsc-no-padding">
-    <div className="mbsc-row">
-      <div className="mbsc-col-sm-9 docs-appointment-calendar">
+  <div class="mbsc-grid mbsc-no-padding">
+    <div class="mbsc-row">
+      <div class="mbsc-col-sm-9 docs-appointment-calendar">
         <MbscEventcalendar
           :view="myView"
           :data="myEvents"
