@@ -148,5 +148,5 @@ const myView: MbscEventcalendarView = {
 
 <template>
   <!-- dragOptions -->
-  <MbscEventcalendar :view="myView" :data="myEvents" />
+  <MbscEventcalendar :height="270" :view="myView" :data="myEvents" />
 </template>

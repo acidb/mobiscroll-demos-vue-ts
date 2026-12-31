@@ -59,10 +59,14 @@ const myInvalids = [
 ]
 const dragData1: MbscCalendarEvent = {
   title: 'External drag 1',
+  start: '08:00',
+  end: '09:00',
   color: '#ffdab8'
 }
 const dragData2: MbscCalendarEvent = {
   title: 'External drag 2',
+  start: '08:00',
+  end: '09:00',
   color: '#ddfcf7'
 }
 

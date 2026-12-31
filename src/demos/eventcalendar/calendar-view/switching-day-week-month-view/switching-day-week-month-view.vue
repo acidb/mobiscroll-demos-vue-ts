@@ -58,21 +58,23 @@ onMounted(() => {
 </script>
 
 <template>
-  <!-- dragOptions -->
-  <MbscEventcalendar :view="myView" :data="myEvents">
-    <template #header>
-      <MbscCalendarNav />
-      <div class="mbsc-flex mbsc-flex-1-0 mbsc-justify-content-center">
-        <MbscSegmentedGroup v-model="view" @change="changeView()">
-          <MbscSegmented value="month" icon="material-event-note"></MbscSegmented>
-          <MbscSegmented value="week" icon="material-date-range"></MbscSegmented>
-          <MbscSegmented value="day" icon="material-view-day"></MbscSegmented>
-        </MbscSegmentedGroup>
-      </div>
-      <MbscCalendarPrev cssClass="cal-header-prev" />
-      <MbscCalendarNext cssClass="cal-header-next" />
-    </template>
-  </MbscEventcalendar>
+  <div class="md-switching-view-cont">
+    <!-- dragOptions -->
+    <MbscEventcalendar :view="myView" :data="myEvents">
+      <template #header>
+        <MbscCalendarNav className="cal-header-nav" />
+        <div class="mbsc-flex mbsc-flex-1-0 mbsc-justify-content-center">
+          <MbscSegmentedGroup v-model="view" @change="changeView()">
+            <MbscSegmented value="month" icon="material-event-note"></MbscSegmented>
+            <MbscSegmented value="week" icon="material-date-range"></MbscSegmented>
+            <MbscSegmented value="day" icon="material-view-day"></MbscSegmented>
+          </MbscSegmentedGroup>
+        </div>
+        <MbscCalendarPrev className="cal-header-prev" />
+        <MbscCalendarNext className="cal-header-next" />
+      </template>
+    </MbscEventcalendar>
+  </div>
 </template>
 
 <style>
@@ -99,21 +101,6 @@ onMounted(() => {
 
 .md-switching-view-cont .mbsc-segmented-button.mbsc-windows {
   border: 0;
-}
-
-.cal-header-picker {
-  -webkit-flex: 1 0 auto;
-  -moz-box-flex: 1;
-  -ms-flex: 1 0 auto;
-  flex: 1 0 auto;
-  display: -webkit-flex;
-  display: -moz-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-justify-content: center;
-  -moz-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
 }
 
 .cal-header-nav {

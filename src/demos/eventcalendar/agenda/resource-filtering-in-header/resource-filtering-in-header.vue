@@ -76,9 +76,9 @@ onMounted(() => {
           </MbscSegmented>
         </MbscSegmentedGroup>
       </div>
-      <MbscCalendarPrev cssClass="mds-header-filter-prev" />
-      <MbscCalendarToday cssClass="mds-header-filter-today" />
-      <MbscCalendarNext cssClass="mds-header-filter-next" />
+      <MbscCalendarPrev className="mds-header-filter-prev" />
+      <MbscCalendarToday className="mds-header-filter-today" />
+      <MbscCalendarNext className="mds-header-filter-next" />
     </template>
   </MbscEventcalendar>
   <MbscToast :message="toastMessage" :isOpen="isToastOpen" @close="isToastOpen = false" />
@@ -94,7 +94,7 @@ onMounted(() => {
 }
 
 .mds-header-filter-name {
-  margin-left: 10px;
+  margin-inline-start: 10px;
 }
 
 .mds-header-filter .mbsc-segmented {

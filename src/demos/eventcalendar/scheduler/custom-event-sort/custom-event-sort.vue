@@ -30,7 +30,7 @@ const myEvents: MbscCalendarEvent[] = [
     start: dyndatetime('y,m,d,10'),
     end: dyndatetime('y,m,d,16'),
     title: 'Event 3 - order 3',
-    order: 2,
+    order: 3,
     color: '#00ca10'
   },
   {
@@ -45,7 +45,7 @@ const myEvents: MbscCalendarEvent[] = [
     id: 5,
     start: dyndatetime('y,m,d+1,8'),
     end: dyndatetime('y,m,d+1,11'),
-    title: 'Event 6 - order 1',
+    title: 'Event 5 - order 1',
     order: 1,
     color: '#f5850c'
   },
@@ -53,7 +53,7 @@ const myEvents: MbscCalendarEvent[] = [
     id: 6,
     start: dyndatetime('y,m,d+1,11'),
     end: dyndatetime('y,m,d+1,15'),
-    title: 'Event 7 - order 3',
+    title: 'Event 6 - order 3',
     order: 3,
     color: '#00ca10'
   },
@@ -61,7 +61,7 @@ const myEvents: MbscCalendarEvent[] = [
     id: 7,
     start: dyndatetime('y,m,d+1,11'),
     end: dyndatetime('y,m,d+1,15'),
-    title: 'Event 8 - order 2',
+    title: 'Event 7 - order 2',
     order: 2,
     color: '#e7b300'
   },
@@ -69,7 +69,7 @@ const myEvents: MbscCalendarEvent[] = [
     id: 8,
     start: dyndatetime('y,m,d+1,15'),
     end: dyndatetime('y,m,d+1,20'),
-    title: 'Event 9 - order 2',
+    title: 'Event 8 - order 2',
     order: 2,
     color: '#e7b300'
   },
@@ -77,7 +77,7 @@ const myEvents: MbscCalendarEvent[] = [
     id: 9,
     start: dyndatetime('y,m,d+1,15'),
     end: dyndatetime('y,m,d+1,19'),
-    title: 'Event 10 - order 1',
+    title: 'Event 9 - order 1',
     order: 1,
     color: '#f5850c'
   },
@@ -85,7 +85,7 @@ const myEvents: MbscCalendarEvent[] = [
     id: 10,
     start: dyndatetime('y,m,d-1,2'),
     end: dyndatetime('y,m,d-1,14'),
-    title: 'event 11 - order 1',
+    title: 'Event 10 - order 1',
     order: 1,
     color: '#f5850c'
   },
@@ -93,7 +93,7 @@ const myEvents: MbscCalendarEvent[] = [
     id: 11,
     start: dyndatetime('y,m,d-1,4'),
     end: dyndatetime('y,m,d-1,10'),
-    title: 'Event 12 - order 2',
+    title: 'Event 11 - order 2',
     order: 2,
     color: '#e7b300'
   },
@@ -101,7 +101,7 @@ const myEvents: MbscCalendarEvent[] = [
     id: 12,
     start: dyndatetime('y,m,d-1,6'),
     end: dyndatetime('y,m,d-1,12'),
-    title: 'Event 13 - order 2',
+    title: 'Event 12 - order 2',
     order: 2,
     color: '#e7b300'
   }
