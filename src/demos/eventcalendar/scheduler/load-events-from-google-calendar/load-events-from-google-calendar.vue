@@ -29,6 +29,7 @@ const myEvents = ref<MbscCalendarEvent[]>([])
 const isLoading = ref<boolean>(false)
 const firstDay = ref<any>(null)
 const lastDay = ref<any>(null)
+let lastRequest = 0
 const toastMessage = ref<string>('')
 const isToastOpen = ref<boolean>(false)
 const calendarView = ref<string>('week')
@@ -45,16 +46,25 @@ function onError(resp: any) {
 }
 
 function loadEvents() {
+  const request = ++lastRequest
+
   isLoading.value = true
   googleCalendarSync
     .getEvents(CALENDAR_ID, firstDay.value, lastDay.value)
     .then((resp: MbscCalendarEvent[]) => {
+      // Skip outdated answers: only the last request counts
+      if (request !== lastRequest) {
+        return
+      }
+
       isLoading.value = false
       myEvents.value = resp
     })
     .catch((error) => {
-      isLoading.value = false
-      onError(error)
+      if (request === lastRequest) {
+        isLoading.value = false
+        onError(error)
+      }
     })
 }
 

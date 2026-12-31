@@ -56,6 +56,7 @@ const calendarIds = calendars.map((cal: MbscResource) => cal.id as string)
 const myEvents = ref<MbscCalendarEvent[]>([])
 const firstDay = ref<any>(null)
 const lastDay = ref<any>(null)
+let lastRequest = 0
 const toastMessage = ref<string>('')
 const isToastOpen = ref<boolean>(false)
 const myView = ref<MbscEventcalendarView>({
@@ -74,15 +75,26 @@ function onError(resp: any) {
 }
 
 function loadEvents() {
+  const request = ++lastRequest
+
   googleCalendarSync
     .getEvents(calendarIds, firstDay.value, lastDay.value)
     .then((resp: MbscCalendarEvent[]) => {
+      // Skip outdated answers: only the last request counts
+      if (request !== lastRequest) {
+        return
+      }
+
       resp.forEach((event: MbscCalendarEvent) => {
         event.resource = event.googleCalendarId
       })
       myEvents.value = resp
     })
-    .catch(onError)
+    .catch((error) => {
+      if (request === lastRequest) {
+        onError(error)
+      }
+    })
 }
 
 function handleToastClose() {

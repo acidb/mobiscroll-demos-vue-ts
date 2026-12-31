@@ -40,6 +40,8 @@ const toastMessage = ref<string>('')
 const buttonRef = ref<typeof MbscButton>()
 const startDate = ref<Date>()
 const endDate = ref<Date>()
+let lastRequest = 0
+let lastSession = 0
 const timer = ref<ReturnType<typeof setTimeout>>()
 
 function handleError(
@@ -57,20 +59,33 @@ function handlePageLoading(args: MbscPageLoadingEvent) {
   startDate.value = args.viewStart
   endDate.value = args.viewEnd
   timer.value = setTimeout(() => {
-    if (googleCalendarSync.isSignedIn()) {
-      isLoading.value = true
-      googleCalendarSync
-        .getEvents(calendarIds.value, startDate.value!, endDate.value!)
-        .then((events: MbscCalendarEvent[]) => {
-          myEvents.value = events
-          isLoading.value = false
-        })
-        .catch((error) => {
-          isLoading.value = false
-          handleError(error)
-        })
+    if (calendarIds.value.length) {
+      loadEvents()
     }
   }, 200)
+}
+
+function loadEvents() {
+  const request = ++lastRequest
+
+  isLoading.value = true
+  googleCalendarSync
+    .getEvents(calendarIds.value, startDate.value!, endDate.value!)
+    .then((events: MbscCalendarEvent[]) => {
+      // Skip outdated answers: only the last request counts
+      if (request !== lastRequest) {
+        return
+      }
+
+      myEvents.value = events
+      isLoading.value = false
+    })
+    .catch((error) => {
+      if (request === lastRequest) {
+        isLoading.value = false
+        handleError(error)
+      }
+    })
 }
 
 function toggleCalendar(ev: Event, calendarId: string) {
@@ -81,21 +96,7 @@ function toggleCalendar(ev: Event, calendarId: string) {
   } else {
     calendarIds.value = calendarIds.value.filter((id) => id !== calendarId)
   }
-  if (calendarIds.value.length === 0) {
-    myEvents.value = []
-    return
-  }
-  isLoading.value = true
-  googleCalendarSync
-    .getEvents(calendarIds.value, startDate.value!, endDate.value!)
-    .then((events) => {
-      isLoading.value = false
-      myEvents.value = events
-    })
-    .catch((error) => {
-      isLoading.value = false
-      handleError(error)
-    })
+  loadEvents()
 }
 
 function openPopup() {
@@ -119,10 +120,17 @@ function signOut() {
 
 onMounted(() => {
   function onSignedIn() {
+    const session = ++lastSession
+
     isLoggedIn.value = true
     googleCalendarSync
       .getCalendars()
       .then((calendars: { summary: string; id: string; primary: boolean }[]) => {
+        // Skip the answer after a log-out
+        if (session !== lastSession) {
+          return
+        }
+
         const newCalendarIds = []
         const newCalendarData: { [key: string]: { checked: boolean } } = {}
 
@@ -136,21 +144,21 @@ onMounted(() => {
         calendarIds.value = newCalendarIds
         calendarData.value = newCalendarData
         myCalendars.value = calendars
-        isLoading.value = true
 
-        return googleCalendarSync.getEvents(newCalendarIds, startDate.value!, endDate.value!)
-      })
-      .then((events: MbscCalendarEvent[]) => {
-        myEvents.value = events
-        isLoading.value = false
+        loadEvents()
       })
       .catch((error) => {
-        isLoading.value = false
-        handleError(error)
+        if (session === lastSession) {
+          handleError(error)
+        }
       })
   }
 
   const onSignedOut = () => {
+    // The answers of running requests are outdated too
+    ++lastRequest
+    ++lastSession
+    isLoading.value = false
     calendarIds.value = []
     calendarData.value = {}
     isLoggedIn.value = false
