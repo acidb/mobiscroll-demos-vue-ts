@@ -8,7 +8,7 @@ The event calendar supports [remote](https://demo.mobiscroll.com/vue/eventcalend
 
 Getting the events in real time as the user navigates improves load performance and always serves the most recent data.
 
-Use the `page-loading` lifecycle event to load the data at runtime. You can [learn about lifecycle events](https://demo.mobiscroll.com/vue/eventcalendar/event-hooks#) and places where to drop logic to customize the experience.
+Use the @page-loading lifecycle event to load the data at runtime. You can [learn about lifecycle events](https://demo.mobiscroll.com/vue/eventcalendar/event-hooks#) and places where to drop logic to customize the experience.
 
 - **Interested in loading events from Google Calendar?** [Show events from Google Calendar &#8594;](https://demo.mobiscroll.com/vue/eventcalendar/load-events-from-google-calendar#)
 
@@ -18,15 +18,20 @@ Use the `page-loading` lifecycle event to load the data at runtime. You can [lea
 
 ## Implementation instructions
 
-- Set `view: { calendar: { labels: true } }`.
-- Handle the `onPageLoading` event, which fires on the initial load and on each page change. The event argument includes a `month` property (a JS `Date`) — extract `year` and `month` from it to build the request URL. Vue: bind as `@page-loading` in the template.
-- Inside the handler, call `getJson(url, callback)` with a URL that includes `year` and `month` as query params. In the callback, set the returned array as the calendar's `data` and show a `Toast` with `'New events loaded'`. Angular: use `HttpClient.get()` instead of `getJson` and the `Notifications` service for the toast. JS/jQuery: call `inst.setEvents(data)` on the calendar instance instead of updating reactive data; jQuery: use `$.getJSON()` instead of `getJson`.
+- Set `view: { calendar: { type: 'month' }, agenda: { type: 'month' } }`: a month calendar with marks on the days, and the agenda of the month below it.
+- Handle the `@page-loading` event, which fires on the initial load and on each page change. The event argument includes a `month` property (a JS `Date`, the first day of the shown month) — extract `year` and `month` from it with `getFullYear()` and `getMonth()`.
+- Build the address from them: `https://node.mobiscroll.com/trial/monthlyevents/?year=YYYY&month=M&vers=5`. The month is zero-based, as `getMonth()` returns it: `11` is December.
+- Fetch it as JSON with `getJson(url, callback)`. In the callback, set the events `ref` to the returned array and show a toast with `New events loaded`. Bind the `ref` to `:data`.
+- Replace the entire events array on each page change — do not accumulate.
+- The toast is the `MbscToast` component with `message` and `isOpen`. Set the `ref` behind `isOpen` to `true` when the events are there, and back to `false` in `@close`, or the next load shows no toast.
+- The calendar fills the height that it gets, and the agenda below the month scrolls inside it.
+- Give the element around the calendar a height, for example `height: 100%` on it and on every element around it up to the page.
 
 ## What this demo shows
 
-- A mobile month view event calendar is shown inside a smartphone frame.
-- **Month grid** Day cells display events, each label has a colored line on the left, the event title, and an `end` value that shows the event end time.
-- **Loading events on demand** On the initial load or month change, a `New events loaded` toast appears at the bottom center of the calendar. This indicates that the events were loaded real time.
+- A month view event calendar with event labels in the day cells.
+- **Month grid** Day cells display events. The label of a timed event has a colored line on the left, the event title and, when there is room for it, the start time. The label of an all-day event is filled with the color of the event.
+- **Loading events on demand** On the initial load and on every month change, a `New events loaded` toast appears at the bottom center of the page. This indicates that the events were loaded in real time.
 - **Event interaction** Hovering over or selecting an event label highlights it.
 - **Day cell states** Hovering a day cell highlights the day number with a gray background, while clicking the empty part of the cell selects the day and highlights the day number with a blue background.
 - **Month navigation** You can move between months by clicking and dragging the calendar left or right.
