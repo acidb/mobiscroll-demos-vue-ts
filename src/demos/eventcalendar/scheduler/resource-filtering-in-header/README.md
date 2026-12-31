@@ -8,10 +8,10 @@ The header of the scheduler is a canvas and an opportunity for customization. Yo
 
 Such an example would be a custom filter block created with the help of a segmented control and placed between the standard UI components, which are:
 
-- **Navigation component** - `&lt;MbscCalendarNav /&gt;`. Use the `.md-header-filter-controls` CSS class for custom overrides.
-- **Today button** - `&lt;MbscCalendarToday /&gt;`. Use the `.md-header-filter-today` CSS class for custom overrides.
-- **Previous month button** - `&lt;MbscCalendarPrev /&gt;`. Use the `.md-header-filter-prev` CSS class for custom overrides.
-- **Next month button** - `&lt;MbscCalendarNext /&gt;`. Use the `.md-header-filter-next` CSS class for custom overrides.
+- **Navigation component** - `<MbscCalendarNav />`. Use the `.md-header-filter-controls` CSS class for custom overrides.
+- **Today button** - `<MbscCalendarToday />`. Use the `.md-header-filter-today` CSS class for custom overrides.
+- **Previous month button** - `<MbscCalendarPrev />`. Use the `.md-header-filter-prev` CSS class for custom overrides.
+- **Next month button** - `<MbscCalendarNext />`. Use the `.md-header-filter-next` CSS class for custom overrides.
 
 For changing the order the controls are laid out, you only need to set up the `header` template.
 

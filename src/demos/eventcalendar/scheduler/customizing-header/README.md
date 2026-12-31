@@ -8,10 +8,10 @@ You can customize how the header of the scheduler looks and how the components a
 
 Use the `header` template for passing a custom header layout. There are predefined components - shorthands if you will - that can be used to assemble the header:
 
-- **Navigation component** - `&lt;MbscCalendarNav /&gt;`. Use the `.md-header-filter-controls` CSS class for custom overrides.
-- **Today button** - `&lt;MbscCalendarToday /&gt;`. Use the `.md-header-filter-today` CSS class for custom overrides.
-- **Previous month button** - `&lt;MbscCalendarPrev /&gt;`. Use the `.md-header-filter-prev` CSS class for custom overrides.
-- **Next month button** - `&lt;MbscCalendarNext /&gt;`. Use the `.md-header-filter-next` CSS class for custom overrides.
+- **Navigation component** - `<MbscCalendarNav />`. Use the `.md-header-filter-controls` CSS class for custom overrides.
+- **Today button** - `<MbscCalendarToday />`. Use the `.md-header-filter-today` CSS class for custom overrides.
+- **Previous month button** - `<MbscCalendarPrev />`. Use the `.md-header-filter-prev` CSS class for custom overrides.
+- **Next month button** - `<MbscCalendarNext />`. Use the `.md-header-filter-next` CSS class for custom overrides.
 
 For changing the order the controls are laid out, you only need to set up the `header` template. This example sets a consistent order and layout across all themes and shows a custom control at the far right end.
 

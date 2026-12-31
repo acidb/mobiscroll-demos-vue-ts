@@ -21,6 +21,7 @@ Set up the range picker for date pair selection. Regardless if you are intereste
 - **Also possible, not in this demo: a fixed length.** Use `select: 'preset-range'` instead of `select: 'range'` to constrain selection to a fixed-length window rather than free start/end picking; `firstSelectDay` sets the weekday on which the selection starts (`0`–`6`, Sunday–Saturday), and `selectSize` sets the fixed number of days in the range.
 - With one input, the picker renders the input itself. Set its text with `label` and `placeholder`, and its look with `inputStyle: 'outline'` and `labelStyle: 'stacked'`. The input shows both the start and the end.
 - With separate start and end inputs, use one picker for both, and bind the two inputs with `:startInput` and `:endInput`. Give each `MbscInput` a template ref: `const startInput = ref(null)`, `<MbscInput ref="startInput" />`, and `:startInput="startInput"` on the picker. The end works the same way.
+- The two inputs, Start and End, stand side by side: an element with `mbsc-grid mbsc-no-padding`, in it one with `mbsc-row`, and in that two columns with the class `mbsc-col-6`, one for each input.
 - `touchUi` isn't set in this demo, so its default, `'auto'`, applies. On touch devices the wheels are a touch-friendly scroller, and a picker with an input opens in a popup with `Cancel` and `Set` buttons. With a mouse the wheels are a compact list, and the picker opens as a dropdown next to the input, without buttons. Set `touchUi: true` or `touchUi: false` to get one of the two on every device.
 
 ## What this demo shows
