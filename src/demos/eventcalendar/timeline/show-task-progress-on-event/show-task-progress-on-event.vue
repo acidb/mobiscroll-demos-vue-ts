@@ -300,7 +300,7 @@ const handleProgressArrowMouseDown = (e: MouseEvent) => {
   const initialMouseX = e.pageX
   const initialProgress = parseFloat(progressBar.style.width.replace('%', ''))
 
-  let newProgress: number
+  let newProgress: number | undefined
 
   const handleMouseMove = (e: MouseEvent) => {
     const mouseXOffset = e.pageX - initialMouseX
@@ -318,7 +318,9 @@ const handleProgressArrowMouseDown = (e: MouseEvent) => {
 
     const eventId = progressArrow.dataset.eventId
     const eventToUpdate = myEvents.value.find((event) => event.id === eventId)!
-    eventToUpdate.progress = newProgress
+    if (newProgress !== undefined) {
+      eventToUpdate.progress = newProgress
+    }
 
     setTimeout(() => {
       isDraggingProgress = false
