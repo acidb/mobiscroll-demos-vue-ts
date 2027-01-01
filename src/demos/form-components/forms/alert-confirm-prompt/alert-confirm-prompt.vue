@@ -25,7 +25,7 @@ const isPromptOpen = ref<boolean>(false)
       title="Cellular Data is Turned Off for 'Safari'"
       message="You can turn on cellular data for this app in Settings."
       :isOpen="isAlertOpen"
-      @close="isAlertOpen = true"
+      @close="isAlertOpen = false"
     />
     <MbscConfirm
       title="Use location service?"
@@ -33,7 +33,7 @@ const isPromptOpen = ref<boolean>(false)
       okText="Agree"
       cancelText="Disagree"
       :isOpen="isConfirmOpen"
-      @close="isConfirmOpen = true"
+      @close="isConfirmOpen = false"
     />
     <MbscPrompt
       title="Sign in to iTunes Store"
@@ -41,7 +41,7 @@ const isPromptOpen = ref<boolean>(false)
       placeholder="placeholder"
       inputType="password"
       :isOpen="isPromptOpen"
-      @close="isPromptOpen = true"
+      @close="isPromptOpen = false"
     />
     <MbscButton @click="isAlertOpen = true">Alert</MbscButton>
     <MbscButton @click="isConfirmOpen = true">Confirm</MbscButton>

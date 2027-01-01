@@ -960,7 +960,7 @@ const toastMessage = ref<string>('')
 const rangeStartInput = ref<any>(null)
 const rangeEndInput = ref<any>(null)
 const filterAnchor = ref<HTMLElement | undefined>(undefined)
-const dragElements = ref<HTMLElement[]>([])
+const dragElements = ref<Record<number, HTMLElement>>({})
 
 function showToast(msg: string) {
   toastMessage.value = msg
@@ -1705,7 +1705,11 @@ onUnmounted(() => {
                 <div v-if="item.type === 'header'" class="mds-dispatch-job-day-header">
                   {{ item.label }}
                 </div>
-                <div v-else ref="dragElements" class="mds-dispatch-jobs mbsc-flex">
+                <div
+                  v-else
+                  :ref="(el) => (dragElements[item.job!.id] = el as HTMLElement)"
+                  class="mds-dispatch-jobs mbsc-flex"
+                >
                   <div class="mds-dispatch-job-route">
                     <div class="mds-dispatch-job-stop mbsc-flex">
                       <span class="mds-dispatch-job-dot mds-dispatch-job-dot-origin"></span>
@@ -1724,12 +1728,7 @@ onUnmounted(() => {
                     >
                     <span class="mds-dispatch-job-size">{{ item.job!.size }} t</span>
                   </div>
-                  <MbscDraggable
-                    :element="
-                      dragElements[jobListItems.filter((i) => i.type === 'job').indexOf(item)]
-                    "
-                    :dragData="item.job"
-                  />
+                  <MbscDraggable :element="dragElements[item.job!.id]" :dragData="item.job" />
                 </div>
               </template>
             </div>
