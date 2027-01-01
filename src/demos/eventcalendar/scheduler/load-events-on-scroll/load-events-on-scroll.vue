@@ -21,7 +21,6 @@ setOptions({
 
 const myEvents = ref<MbscCalendarEvent[]>([])
 const isToastOpen = ref(false)
-let lastRequest = 0
 const myResources: MbscResource[] = [
   { id: 1, name: 'Resource 1', color: '#FF5733' },
   { id: 2, name: 'Resource 2', color: '#33FF57' },
@@ -54,7 +53,6 @@ const myView: MbscEventcalendarView = {
 }
 
 const handleVirtualLoading = (args: MbscVirtualLoadEvent) => {
-  const request = ++lastRequest
   const start = formatDate('YYYY-MM-DDTHH:mm:ss', args.viewStart)
   const end = formatDate('YYYY-MM-DDTHH:mm:ss', args.viewEnd)
 
@@ -68,11 +66,6 @@ const handleVirtualLoading = (args: MbscVirtualLoadEvent) => {
       '&rend=' +
       args.resourceEnd,
     (data) => {
-      // Skip outdated answers: only the last request counts
-      if (request !== lastRequest) {
-        return
-      }
-
       myEvents.value = data.events
       isToastOpen.value = true
     }

@@ -37,8 +37,6 @@ const calendarIds = ref<any>([])
 const myCalendars = ref<any>([])
 const startDate = ref<any>(null)
 const endDate = ref<any>(null)
-let lastRequest = 0
-let lastSession = 0
 const debounce = ref<any>(null)
 const calendarData = ref<any>({})
 const primaryCalendarId = ref<string>('')
@@ -63,38 +61,23 @@ function onError(resp: any) {
   isToastOpen.value = true
 }
 
-function loadEvents() {
-  const request = ++lastRequest
-
-  isLoading.value = true
-  // An error that getEvents() throws at once goes to the same catch
-  Promise.resolve()
-    .then(() => outlookCalendarSync.getEvents(calendarIds.value, startDate.value, endDate.value))
-    .then((events: MbscCalendarEvent[]) => {
-      // Skip outdated answers: only the last request counts
-      if (request !== lastRequest) {
-        return
-      }
-
-      isLoading.value = false
-      // Leave out the calendars that were switched off in the meantime
-      myEvents.value = events.filter((event) => calendarIds.value.includes(event.outlookCalendarId))
-    })
-    .catch((error) => {
-      if (request === lastRequest) {
-        isLoading.value = false
-        onError(error)
-      }
-    })
-}
-
 function toggleCalendars(ev: any, calendarId: string) {
   const checked = ev.target.checked
   calendarData.value[calendarId].checked = checked
 
   if (checked) {
+    isLoading.value = true
     calendarIds.value = [...calendarIds.value, calendarId]
-    loadEvents()
+    outlookCalendarSync
+      .getEvents([calendarId], startDate.value, endDate.value)
+      .then((events) => {
+        isLoading.value = false
+        myEvents.value = [...myEvents.value, ...events]
+      })
+      .catch((error) => {
+        isLoading.value = false
+        onError(error)
+      })
   } else {
     calendarIds.value = calendarIds.value.filter((id: string) => id !== calendarId)
     myEvents.value = myEvents.value.filter((item) => item.outlookCalendarId !== calendarId)
@@ -120,8 +103,18 @@ function handlePageLoading(args: MbscPageLoadingEvent) {
   startDate.value = args.viewStart
   endDate.value = args.viewEnd
   debounce.value = setTimeout(() => {
-    if (calendarIds.value.length) {
-      loadEvents()
+    if (outlookCalendarSync.isSignedIn()) {
+      isLoading.value = true
+      outlookCalendarSync
+        .getEvents(calendarIds.value, startDate.value, endDate.value)
+        .then((events) => {
+          isLoading.value = false
+          myEvents.value = events
+        })
+        .catch((error) => {
+          isLoading.value = false
+          onError(error)
+        })
     }
   }, 200)
 }
@@ -129,16 +122,10 @@ function handlePageLoading(args: MbscPageLoadingEvent) {
 function handleEventCreate(args: MbscEventCreateEvent) {
   if (outlookCalendarSync.isSignedIn()) {
     const event = args.event
-    const session = lastSession
 
     outlookCalendarSync
       .addEvent(primaryCalendarId.value, event)
       .then((newEvent: MbscCalendarEvent) => {
-        // Skip the answer after a log-out
-        if (session !== lastSession) {
-          return
-        }
-
         newEvent.color = event.color
         myEvents.value = [...myEvents.value.filter((item) => item.id !== event.id), newEvent]
         toastMessage.value =
@@ -160,23 +147,19 @@ function handleEventUpdate(args: MbscEventUpdateEvent) {
       const event = args.event
       if (result) {
         const calendarId = event.outlookCalendarId
-        const session = lastSession
         outlookCalendarSync
           .updateEvent(calendarId, event)
           .then(() => {
-            // Skip the answer after a log-out
-            if (session !== lastSession) {
-              return
-            }
-
             toastMessage.value =
               'Event updated on "' + calendarData.value[calendarId].name + '" calendar'
             isToastOpen.value = true
           })
           .catch((error: any) => {
-            myEvents.value = myEvents.value.map((item) =>
-              item.id === event.id ? args.oldEvent! : item
-            )
+            myEvents.value = myEvents.value.filter((item) => item.id !== event.id)
+            myEvents.value = [
+              ...myEvents.value.filter((item) => item.id !== event.id),
+              args.oldEvent!
+            ]
             onError(error)
           })
       } else {
@@ -195,15 +178,9 @@ function handleEventDelete(args: MbscEventDeleteEvent) {
       if (result) {
         const event = args.event
         const calendarId = event.outlookCalendarId
-        const session = lastSession
         outlookCalendarSync
           .deleteEvent(calendarId, event)
           .then(() => {
-            // Skip the answer after a log-out
-            if (session !== lastSession) {
-              return
-            }
-
             myEvents.value = myEvents.value.filter((item) => item.id !== event.id)
             toastMessage.value =
               'Event deleted from "' + calendarData.value[calendarId].name + '" calendar'
@@ -228,17 +205,10 @@ function handleConfirmClose(result: boolean) {
 
 onMounted(() => {
   function onSignedIn() {
-    const session = ++lastSession
-
     isLoggedIn.value = true
     outlookCalendarSync
       .getCalendars()
       .then((calendars: any) => {
-        // Skip the answer after a log-out
-        if (session !== lastSession) {
-          return
-        }
-
         calendars.sort((c: any) => (c.isDefaultCalendar ? -1 : 1))
 
         const calData: any = {}
@@ -256,21 +226,21 @@ onMounted(() => {
         primaryCalendarId.value = primaryCalId
         calendarData.value = calData
         myCalendars.value = calendars
+        isLoading.value = true
 
-        loadEvents()
+        return outlookCalendarSync.getEvents([primaryCalId], startDate.value, endDate.value)
+      })
+      .then((events: any) => {
+        myEvents.value = events
+        isLoading.value = false
       })
       .catch((error) => {
-        if (session === lastSession) {
-          onError(error)
-        }
+        isLoading.value = false
+        onError(error)
       })
   }
 
   const onSignedOut = () => {
-    // The answers of running requests are outdated too
-    ++lastRequest
-    ++lastSession
-    isLoading.value = false
     isLoggedIn.value = false
     isEditable.value = false
     myCalendars.value = []

@@ -17,40 +17,25 @@ const datetimeLabels = ref([])
 const datetimeInvalid = ref([])
 const multipleLabels = ref([])
 const multipleInvalid = ref([])
-let lastSingle: Date
-let lastDatetime: Date
-let lastMultiple: Date
 
 function handlePageLoadingSingle(event: any) {
-  lastSingle = event.firstDay
   getPrices(event.firstDay, (bookings: any) => {
-    // Skip a late answer for an earlier page
-    if (event.firstDay === lastSingle) {
-      singleLabels.value = bookings.labels
-      singleInvalid.value = bookings.invalid
-    }
+    singleLabels.value = bookings.labels
+    singleInvalid.value = bookings.invalid
   })
 }
 
 function handlePageLoadingDatetime(event: any) {
-  lastDatetime = event.firstDay
   getDatetimes(event.firstDay, (bookings: any) => {
-    // Skip a late answer for an earlier page
-    if (event.firstDay === lastDatetime) {
-      datetimeLabels.value = bookings.labels
-      datetimeInvalid.value = bookings.invalid
-    }
+    datetimeLabels.value = bookings.labels
+    datetimeInvalid.value = bookings.invalid
   })
 }
 
 function handlePageLoadingMultiple(event: any) {
-  lastMultiple = event.firstDay
   getBookings(event.firstDay, (bookings: any) => {
-    // Skip a late answer for an earlier page
-    if (event.firstDay === lastMultiple) {
-      multipleLabels.value = bookings.labels
-      multipleInvalid.value = bookings.invalid
-    }
+    multipleLabels.value = bookings.labels
+    multipleInvalid.value = bookings.invalid
   })
 }
 
