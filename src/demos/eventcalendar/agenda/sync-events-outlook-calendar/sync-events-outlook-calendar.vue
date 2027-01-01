@@ -175,7 +175,7 @@ onMounted(() => {
       <div :class="'mds-loader' + (isLoading ? ' mds-loader-visible' : '')"></div>
       <div class="mbsc-flex mbsc-flex-1-0 mbsc-justify-content-end">
         <MbscButton v-if="isLoggedIn" ref="buttonRef" @click="openPopup"> My Calendars </MbscButton>
-        <MbscButton v-if="!isLoggedIn" @click="signIn">Sync my outlook calendars</MbscButton>
+        <MbscButton v-if="!isLoggedIn" @click="signIn">Sync my Outlook calendars</MbscButton>
         <MbscButton @click="navigate">Today</MbscButton>
       </div>
       <MbscCalendarPrev />
