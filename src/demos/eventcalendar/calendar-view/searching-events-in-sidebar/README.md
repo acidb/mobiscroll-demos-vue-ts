@@ -21,10 +21,12 @@ Alternatively, search can be implemented in the header of the event calendar usi
 - Use two calendars. The **main calendar** has `view: { calendar: { labels: true } }` and `selectMultipleEvents: true`, and `clickToCreate`, `dragToCreate`, `dragToMove` and `dragToResize` set to `false`. The **search results** have `view: { agenda: { type: 'year', size: 5 } }` and `showControls: false`, which renders a flat event list for five years, starting with the current one, without a header.
 - **Page-level data loading**: handle `@page-loading` on the main calendar. Format `args.viewStart` and `args.viewEnd` as `'YYYY-MM-DD'` with `formatDate`, then load the events of this range as JSON from `https://node.mobiscroll.com/trial/searchevents/?start=<start>&end=<end>`.
 - Call `getJson(url, callback)` in a `setTimeout` without a delay, so that the request starts after the calendar has rendered. Set the `ref` that is bound to `:data` in the callback.
+- Use only the answer to the last request: count the requests, and skip an answer when a newer request was sent since then, so that no older events replace the newer ones.
 - The search input at the top of the sidebar has the `material-search` icon, the outline style, the placeholder "Search events", and `autocomplete` turned off.
 - It is an `MbscInput` with `startIcon="material-search"`, `inputStyle="outline"` and `autocomplete="off"`.
 - **Debounced search**: on each input change, clear the pending timeout and start a new one of 200ms. When it fires and the text is not empty, load the matching events as JSON from `https://node.mobiscroll.com/trial/searchevents/?text=<searchText>`, pass them to the results, and show the results. When the text is empty, hide the results without a request.
 - Handle `@input` of the input. Load with `getJson(url, callback)`. In the callback, set the `:data` of the results and a flag, each a `ref`. Render the results with `v-if` and the flag.
+- Skip the answer to a search when the text was changed since that search was started: count the changes of the text. Otherwise older results can replace the newer ones, or show again after the text was emptied.
 - **Navigating on result click**: handle `@event-click` on the results. Call `navigateToEvent(args.event)` on the instance of the main calendar to jump to the date of the event, and set the event as the selection to highlight it.
 - The instance is the `instance` of the template ref: `calInst.value.instance.navigateToEvent(args.event)`. Set the `ref` that is bound to `:selectedEvents` to `[args.event]`.
 

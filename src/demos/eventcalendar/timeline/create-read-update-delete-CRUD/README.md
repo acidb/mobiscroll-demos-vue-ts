@@ -38,6 +38,7 @@ Delete can be implemented inside the edit dialog with a button. It's just a matt
 - **All-day:** when on, switches the date picker to date-only controls and removes the Travel time dropdown from the DOM; when off, restores both.
 - Switch the date picker by changing its `controls` and `responsive` options with the all-day value.
 - **Starts/Ends:** the date picker is in range mode (`select: 'range'`), with `startInput`/`endInput` pointing to the two separate inputs. Controls are `['datetime']` normally, `['date']` when all-day. On medium+ screens (`responsive`) it uses an anchored calendar+time picker (`['calendar', 'time']`, or `['calendar']` when all-day) with `touchUi: false`.
+- The date picker keeps its range labels, `Start` and `End`: they stand above the calendar with the two dates, and a click on one switches between them. For the smaller screens `touchUi` isn't set, so its default, `'auto'`, applies: wheels on touch devices.
 - **Travel time:** bound to `bufferBefore` in minutes: None/5/15/30 min/1 h/1.5 h/2 h — hidden when all-day is on.
 - **Color:** a clickable row with a filled circle showing the current event color; clicking opens the color picker popup anchored to it.
 - **Show as busy / Show as free:** `value="busy"`/`value="free"`, maps to the `free` boolean, which is `true` for `'free'`.
