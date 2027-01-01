@@ -934,7 +934,7 @@ onMounted(() => {
               The event will be repeated every x weeks on specific weekdays
             </p>
             <p v-if="repeatType === 'monthly'" class="md-recurrence-desc">
-              The event will be repeated every x month on specific day of the month
+              The event will be repeated every x months on specific day of the month
             </p>
             <p v-if="repeatType === 'yearly'" class="md-recurrence-desc">
               The event will be repeated every x years on specific day of a specific month

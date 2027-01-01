@@ -374,7 +374,7 @@ onMounted(() => {
             My Calendars
           </MbscButton>
           <MbscButton v-if="!isLoggedIn" @click="signIn" className="md-sync-events-google-button"
-            >Sync my google calendars</MbscButton
+            >Sync my Google calendars</MbscButton
           >
           <MbscButton @click="navigate">Today</MbscButton>
           <MbscCalendarPrev />
@@ -396,7 +396,7 @@ onMounted(() => {
       <div class="mbsc-form-group-inset mbsc-align-center">
         <p class="mbsc-italic mbsc-txt-muted">
           Editing events sync back to your calendar when enabled. You'll be asked for confirmation
-          on every action.
+          before an event is updated or deleted.
         </p>
       </div>
       <div class="mbsc-form-group-inset">

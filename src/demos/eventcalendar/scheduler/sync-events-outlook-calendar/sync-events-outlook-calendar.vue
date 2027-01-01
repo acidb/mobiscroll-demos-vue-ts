@@ -270,7 +270,7 @@ onMounted(() => {
             Log into your Outlook account to view and edit your Outlook Calendar events
           </p>
           <MbscButton @click="logIn()" className="mbsc-reset md-sync-events-outlook-button">
-            Sign in with Outlook
+            Sync my Outlook calendars
           </MbscButton>
         </div>
       </template>
@@ -279,7 +279,7 @@ onMounted(() => {
           <div class="mbsc-form-group-inset mbsc-align-center">
             <p class="mbsc-italic mbsc-txt-muted">
               Editing events sync back to your calendar when enabled. You'll be asked for
-              confirmation on every action.
+              confirmation before an event is updated or deleted.
             </p>
           </div>
           <div class="mbsc-form-group-inset">
