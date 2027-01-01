@@ -7,7 +7,7 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 Customize the look of the empty state through templating or custom render functions. Give a more purposeful feedback to the user and optionally add further actions
 to it. The template can be totally custom or dynamic based on any criteria.
 
-Use the `agendaEmpty` template for putting your custom content together.
+Use the `agendaEmpty` slot for putting your custom content together.
 
 ## Implementation instructions
 

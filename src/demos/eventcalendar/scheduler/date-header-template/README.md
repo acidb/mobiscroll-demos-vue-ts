@@ -4,7 +4,7 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 
 ## Demo description
 
-Customize the date headers of the scheduler by adding relevant content, labels or completely change how they look. Use the `schedulerDayTemplate` template for setting up a custom date header template.
+Customize the date headers of the scheduler by adding relevant content, labels or completely change how they look. Use the `schedulerDay` slot for setting up a custom date header.
 
 ## Implementation instructions
 

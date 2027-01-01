@@ -19,7 +19,7 @@ Pass the event template to the `schedulerEvent` template. All original event fie
 
 The before/after buffers can help you visualise delays or added minutes for tasks. For example travel time for meetings/appointments, check in/check out for flights.
 
-Templating the buffers can be done through the `bufferBefore`  and `bufferAfter` options.
+Templating the buffers can be done through the `bufferBefore`  and `bufferAfter` slots.
 
 ## Implementation instructions
 

@@ -4,6 +4,8 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 
 ## Demo description
 
+Use the `<MbscEventcalendar>` component and pass all the necessary options as props, like `theme="ios"`.
+
 The events can be [passed in a couple of different ways](https://demo.mobiscroll.com/vue/agenda/load-inline-data#). In this example we are loading them through an external API.
 
 - **Interested in other ranges?** [Learn how to set up the range the agenda covers →](https://demo.mobiscroll.com/vue/agenda/daily-weekly-monthly-annual-agenda#)

@@ -8,10 +8,12 @@ You can customize how the header of the event calendar looks and how the compone
 
 Use the `header` template for passing a custom header layout. There are predefined components - shorthands if you will - that can be used to assemble the header:
 
-- **Navigation component** - `<MbscCalendarNav />`. Use the `.md-header-filter-controls` CSS class for custom overrides.
-- **Today button** - `<MbscCalendarToday />`. Use the `.md-header-filter-today` CSS class for custom overrides.
-- **Previous month button** - `<MbscCalendarPrev />`. Use the `.md-header-filter-prev` CSS class for custom overrides.
-- **Next month button** - `<MbscCalendarNext />`. Use the `.md-header-filter-next` CSS class for custom overrides.
+- **Navigation component** - `<MbscCalendarNav />`. Give it a CSS class of your own for custom overrides, for example `.my-header-nav`.
+- **Today button** - `<MbscCalendarToday />`. Give it a CSS class of your own for custom overrides, for example `.my-header-today`.
+- **Previous month button** - `<MbscCalendarPrev />`. Give it a CSS class of your own for custom overrides, for example `.my-header-prev`.
+- **Next month button** - `<MbscCalendarNext />`. Give it a CSS class of your own for custom overrides, for example `.my-header-next`.
+
+This example uses its own buttons in their place, so that they can move by a month or by a week.
 
 For changing the order the controls are laid out, you only need to set up the `header` template. This example sets a consistent order and layout across all themes and shows a custom control at the far right end.
 
@@ -20,10 +22,10 @@ For changing the order the controls are laid out, you only need to set up the `h
 For a custom order on a theme to theme basis, you will need to use a little CSS. [Flex layout](https://css-tricks.com/snippets/css/a-guide-to-flexbox/) makes reordering easy. It's just a matter of setting the order in CSS. For material use the `.mbsc-material`, for windows the `.mbsc-windows` prefix and for iOS it is `.mbsc-ios` class. Eg.:
 
 ```
-.mbsc-material .md-header-filter-prev { order: 1; }
-.mbsc-material .md-header-filter-next { order: 2; }
-.mbsc-material .md-header-filter-controls { order: 3; }
-.mbsc-material .md-header-filter-today { order: 4; }
+.mbsc-material .my-header-prev { order: 1; }
+.mbsc-material .my-header-next { order: 2; }
+.mbsc-material .my-header-nav { order: 3; }
+.mbsc-material .my-header-today { order: 4; }
 ```
 
 - **Want to add a filter to the header?** [Check out the next example &#8594;](https://demo.mobiscroll.com/vue/eventcalendar/resource-filtering-in-header#)

@@ -8,7 +8,7 @@ Assigning people to meetings that are already booked across multiple rooms is a 
 Instead of dropping external items onto the calendar grid to create new events, the goal here is to drop them onto existing events,
 turning each meeting into an individual drop target where attendees can be assigned directly.
 
-This is where the `MbscDropcontainer` comes in. Each event rendered through the `schedulerEvent` function is initialized as a drop container, turning every meeting card into a valid drop zone. The external list of team members is set up using the draggable component, so each person can be grabbed and dropped onto any event on the scheduler. The `item-drop` event handles the assignment, while `item-drag-enter` and `item-drag-leave` provide real-time visual feedback.
+This is where the `MbscDropcontainer` comes in. Each event rendered through the `schedulerEvent` slot is initialized as a drop container, turning every meeting card into a valid drop zone. The external list of team members is set up using the draggable component, so each person can be grabbed and dropped onto any event on the scheduler. The `item-drop` event handles the assignment, while `item-drag-enter` and `item-drag-leave` provide real-time visual feedback.
 
 Beyond simple assignment, the demo includes practical validation.
 Before accepting a drop, it checks whether the person is already assigned to the target meeting and whether they have a time conflict with another meeting in the same slot.

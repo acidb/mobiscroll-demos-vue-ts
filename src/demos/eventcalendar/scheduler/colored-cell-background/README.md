@@ -4,12 +4,12 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 
 ## Demo description
 
-Color the background of entire days or time ranges with the `colors` option.
+Color the background of time ranges, or of whole days in the all-day row, with the `colors` option.
 You can specify backgrounds as `exact dates`, `ranges` or set up `recurring rules`.
 The `recurring` object works the [same way as for the events](https://demo.mobiscroll.com/vue/scheduler/recurring-events#).
 Optionally, you can specify a `title` as well, which will be displayed on the colored block.
 
-Use the `page-loading` lifecycle event to color backgrounds at runtime. You can [learn about lifecycle events](https://demo.mobiscroll.com/vue/scheduler/event-hooks#) and places where to drop logic to customize the experience.
+Use the @page-loading lifecycle event to color backgrounds at runtime. You can [learn about lifecycle events](https://demo.mobiscroll.com/vue/scheduler/event-hooks#) and places where to drop logic to customize the experience.
 
 - **Want to use patterns as backgrounds and customize how the invalid cells look?** [Learn how to do it &#8594;](https://demo.mobiscroll.com/vue/scheduler/colors-invalids-css-class#)
 
