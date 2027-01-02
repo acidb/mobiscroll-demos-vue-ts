@@ -73,6 +73,7 @@ function setMoment() {
           :controls="['date']"
           v-model="momentJs"
           returnFormat="moment"
+          :moment="moment"
           label="Moment JS"
         />
       </div>

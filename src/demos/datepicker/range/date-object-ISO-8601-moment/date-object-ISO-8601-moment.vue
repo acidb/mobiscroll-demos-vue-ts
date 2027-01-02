@@ -76,12 +76,19 @@ function setMoment() {
           select="range"
           v-model="momentJs"
           returnFormat="moment"
+          :moment="moment"
           label="Moment JS"
         />
       </div>
     </div>
     <div class="mbsc-padding">
-      Return value: {{ momentJs ? momentJs[0].format() + ' - ' + momentJs[1].format() : '' }}
+      Return value:
+      {{
+        momentJs
+          ? (momentJs[0] ? momentJs[0].format() : '') +
+            (momentJs[1] ? ' - ' + momentJs[1].format() : '')
+          : ''
+      }}
     </div>
   </MbscPage>
 </template>
