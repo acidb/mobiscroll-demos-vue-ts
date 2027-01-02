@@ -340,15 +340,16 @@ const handleEventUpdate = (args: MbscEventUpdateEvent) => {
         if (+event.start! === +new Date(sh.start! as string | number | Date)) {
           shouldReturn = true
         }
-        sh.resource = draggedEventResource.value as string
-        conflicts[i] = sh
+        conflicts[i] = { ...sh, resource: draggedEventResource.value as string }
       } else {
-        sh.start = draggedEventStart.value as Date
-        sh.end = draggedEventEnd.value as Date
         const start = new Date(draggedEventStart.value!)
-        sh.title = getTitle(start.getHours())
-        sh.color = getColor(start.getHours())
-        conflicts[i] = sh
+        conflicts[i] = {
+          ...sh,
+          start: draggedEventStart.value as Date,
+          end: draggedEventEnd.value as Date,
+          title: getTitle(start.getHours()),
+          color: getColor(start.getHours())
+        }
       }
     })
     if (shouldReturn) {

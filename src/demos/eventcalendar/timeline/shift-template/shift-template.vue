@@ -202,10 +202,7 @@ function handleEventUpdate(args: MbscEventUpdateEvent) {
   const index = shifts.value.findIndex((x) => x.id === event.id)
   const newShifts = [...shifts.value]
 
-  newShifts.splice(index, 1, {
-    ...event,
-    title: event.slot === 1 ? '07:00 - 13:00' : '12:00 - 18:00'
-  })
+  newShifts.splice(index, 1, { ...event, ...myDefaultEvent(event) })
   shifts.value = newShifts
   return false
 }
