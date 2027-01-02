@@ -127,10 +127,10 @@ function sortResources(column?: string, day?: number) {
   myResources.value = [
     ...myResources.value.sort((a, b) => {
       const col = sortColumn.value as keyof typeof a
-      if (sortDirection.value === 'asc') {
+      if (sortDirection.value === 'asc' && a[col] !== b[col]) {
         return a[col] > b[col] ? 1 : -1
       }
-      if (sortDirection.value === 'desc') {
+      if (sortDirection.value === 'desc' && a[col] !== b[col]) {
         return a[col] < b[col] ? 1 : -1
       }
       return +a.id - +b.id

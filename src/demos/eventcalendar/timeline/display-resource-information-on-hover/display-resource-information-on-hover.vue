@@ -367,6 +367,8 @@ function handleTooltipClose() {
     ref="tooltipRef"
     display="anchored"
     :anchor="tooltipAnchor"
+    :focusOnOpen="false"
+    :scrollLock="false"
     :showOverlay="false"
     :touchUi="false"
     :width="280"
