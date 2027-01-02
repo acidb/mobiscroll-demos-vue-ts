@@ -9,7 +9,11 @@ import {
   MbscSegmentedGroup,
   setOptions /* localeImport */
 } from '@mobiscroll/vue'
-import type { MbscCalendarEvent, MbscEventcalendarView } from '@mobiscroll/vue'
+import type {
+  MbscCalendarEvent,
+  MbscEventcalendarView,
+  MbscSelectedDateChangeEvent
+} from '@mobiscroll/vue'
 import { onMounted, ref } from 'vue'
 
 setOptions({
@@ -60,6 +64,10 @@ function changeView() {
   }
 }
 
+function handleSelectedDateChange(args: MbscSelectedDateChangeEvent) {
+  currentDate.value = args.date
+}
+
 onMounted(() => {
   getJson('https://node.mobiscroll.com/trial/events/?vers=5', (events: MbscCalendarEvent[]) => {
     myEvents.value = events
@@ -73,6 +81,7 @@ onMounted(() => {
     :view="calView"
     :selectedDate="currentDate"
     className="md-custom-header"
+    @selected-date-change="handleSelectedDateChange"
   >
     <template #header>
       <MbscCalendarNav className="md-custom-header-nav"></MbscCalendarNav>

@@ -570,17 +570,17 @@ watch(snackbarKey, (newVal) => {
       <MbscRadioGroup v-model="tempSortColumn">
         <MbscRadio
           label="Standby Time"
-          description="Time the truck is driven without cargo."
+          description="Time when the truck is not on a tour."
           value="standby"
         />
         <MbscRadio
           label="Payload Efficiency"
-          description="Truck capacity divided by the average cargo on tours."
+          description="Average cargo on tours divided by the truck capacity."
           value="payload"
         />
         <MbscRadio
           label="Deadhead Time"
-          description="Time when the truck is not on a tour."
+          description="Time the truck is driven without cargo."
           value="deadhead"
         />
       </MbscRadioGroup>
