@@ -16,7 +16,7 @@ import type {
   MbscPopupButton,
   MbscResource
 } from '@mobiscroll/vue'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { dyndatetime } from '../../../../dyndatetime'
 
 setOptions({
@@ -112,11 +112,13 @@ const isPopupOpen = ref<boolean>(false)
 const popupAnchor = ref<any>(null)
 const title = ref<string>('')
 
-const popupButtons: Array<MbscPopupButton | string> = [
+const popupButtons = computed<Array<MbscPopupButton | string>>(() => [
   'cancel',
   {
     text: 'OK',
     keyCode: 'enter',
+    // At least one participant is required
+    disabled: !participants.value.length,
     handler: () => {
       tempEvent.value.resource = participants.value
       tempEvent.value.title = title.value
@@ -131,7 +133,7 @@ const popupButtons: Array<MbscPopupButton | string> = [
     },
     cssClass: 'mbsc-popup-button-primary'
   }
-]
+])
 
 function showPopup(args: any) {
   setTimeout(() => {
@@ -143,7 +145,7 @@ function showPopup(args: any) {
 
     // Fill popup with the current event data
     title.value = event.title
-    participants.value = resources
+    participants.value = [...resources]
 
     // Set anchor for the popup
     popupAnchor.value = args.target ? args.target : args.domEvent.target
