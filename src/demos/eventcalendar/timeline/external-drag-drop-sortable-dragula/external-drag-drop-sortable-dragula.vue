@@ -13,6 +13,7 @@ import type {
   MbscEventcalendarView,
   MbscEventCreatedEvent,
   MbscEventDeletedEvent,
+  MbscEventDeleteEvent,
   MbscExternalDropEvent,
   MbscItemDragEvent,
   MbscResource,
@@ -215,6 +216,15 @@ function handleEventCreated(args: MbscEventCreatedEvent) {
   }
 }
 
+function handleEventDelete(args: MbscEventDeleteEvent) {
+  const lists = { draggable: myDraggableTasks, sortable: mySortableTasks, dragula: myDragulaTasks }
+  const list = lists[args.event.list as keyof typeof lists]
+  // Only for the Delete key: a task dragged to a list is added when it's dropped
+  if (list && args.domEvent.type === 'keydown') {
+    list.value = [...list.value, args.event]
+  }
+}
+
 function handleEventDeleted(args: MbscEventDeletedEvent) {
   toastMessage.value = args.event.title + ' unscheduled'
   isToastOpen.value = true
@@ -290,9 +300,9 @@ onMounted(() => {
       externalDrop: true,
       onExternalDrop: (a: MbscExternalDropEvent) => {
         const dragData = a.dragData
-        const newTasks = [...myDraggableTasks.value]
+        const newTasks = [...myDragulaTasks.value]
         newTasks.splice(a.position, 0, dragData)
-        myDraggableTasks.value = newTasks
+        myDragulaTasks.value = newTasks
       }
     })
   }
@@ -339,7 +349,10 @@ onUnmounted(() => {
                   >
                     <div>{{ task.title }}</div>
                     <div>{{ getHours(task) }}</div>
-                    <MbscDraggable :element="dragTaskElements[i]" :dragData="task" />
+                    <MbscDraggable
+                      :element="dragTaskElements[i]"
+                      :dragData="{ ...task, list: 'draggable' }"
+                    />
                   </div>
                 </div>
               </MbscDropcontainer>
@@ -376,7 +389,7 @@ onUnmounted(() => {
                   :key="task.id"
                   class="mds-drag-drop-sort-task"
                   :style="{ background: task.color }"
-                  :data-drag-data="JSON.stringify(task)"
+                  :data-drag-data="JSON.stringify({ ...task, list: 'sortable' })"
                 >
                   <div>{{ task.title }}</div>
                   <div>{{ getHours(task) }}</div>
@@ -412,7 +425,7 @@ onUnmounted(() => {
                   :key="task.id"
                   class="mds-drag-drop-sort-task"
                   :style="{ background: task.color }"
-                  :data-drag-data="JSON.stringify(task)"
+                  :data-drag-data="JSON.stringify({ ...task, list: 'dragula' })"
                 >
                   <div>{{ task.title }}</div>
                   <div>{{ getHours(task) }}</div>
@@ -449,6 +462,7 @@ onUnmounted(() => {
           :resources="myResources"
           @event-created="handleEventCreated"
           @resource-created="handleResourceCreated"
+          @event-delete="handleEventDelete"
           @event-deleted="handleEventDeleted"
         />
       </div>
