@@ -1197,7 +1197,7 @@ function findResourceById(id: string | number): TruckResource | null {
   return null
 }
 
-function findFirstSlot(draggedEvent: DispatchEvent): { start: Date; end: Date } | null {
+function fitIntoTimeWindow(draggedEvent: DispatchEvent): { start: Date; end: Date } | null {
   const now = new Date()
   const minStart = new Date(now.getTime() + 2 * 60 * 60 * 1000)
   const windowStart = new Date(draggedEvent.pickup![0] as string)
@@ -1359,7 +1359,7 @@ function onEventCreated(args: MbscEventCreatedEvent) {
 
 function onEventCreateFailed(args: MbscEventCreateFailedEvent) {
   const draggedEvent = args.event as DispatchEvent
-  const slot = findFirstSlot(draggedEvent)
+  const slot = fitIntoTimeWindow(draggedEvent)
   if (slot) {
     draggedEvent.start = slot.start
     draggedEvent.end = slot.end
@@ -1371,15 +1371,15 @@ function onEventCreateFailed(args: MbscEventCreateFailedEvent) {
           resource: draggedEvent.resource
         })
     )
-    showToast(draggedEvent.from + ' → ' + draggedEvent.to + ' added to first available slot')
+    showToast(draggedEvent.from + ' → ' + draggedEvent.to + ' added within its time window')
   } else {
-    showToast('No available slot found for ' + draggedEvent.from + ' → ' + draggedEvent.to)
+    showToast('No room in the time window for ' + draggedEvent.from + ' → ' + draggedEvent.to)
   }
 }
 
 function onEventUpdateFailed(args: MbscEventUpdateFailedEvent) {
   const draggedEvent = args.event as DispatchEvent
-  const slot = findFirstSlot(draggedEvent)
+  const slot = fitIntoTimeWindow(draggedEvent)
   if (slot) {
     draggedEvent.start = slot.start
     draggedEvent.end = slot.end
@@ -1393,7 +1393,7 @@ function onEventUpdateFailed(args: MbscEventUpdateFailedEvent) {
           resource: draggedEvent.resource
         })
     )
-    showToast(draggedEvent.from + ' → ' + draggedEvent.to + ' moved to first available slot')
+    showToast(draggedEvent.from + ' → ' + draggedEvent.to + ' moved within its time window')
   } else {
     const originalEvent = args.oldEvent as DispatchEvent
     setTimeout(
@@ -1403,7 +1403,7 @@ function onEventUpdateFailed(args: MbscEventUpdateFailedEvent) {
           resource: originalEvent.resource
         })
     )
-    showToast('No available slot found for ' + draggedEvent.from + ' → ' + draggedEvent.to)
+    showToast('No room in the time window for ' + draggedEvent.from + ' → ' + draggedEvent.to)
   }
 }
 
@@ -1411,7 +1411,7 @@ function onEventDragStart(args: MbscEventDragEvent) {
   const event = args.event as DispatchEvent
   const resourceToNavigate = invalidateResources(event)
   if (!event.resource) {
-    if (resourceToNavigate && findFirstSlot(event)) {
+    if (resourceToNavigate && fitIntoTimeWindow(event)) {
       calendarInst.value?.instance?.navigateToEvent({
         start: event.start,
         resource: resourceToNavigate
